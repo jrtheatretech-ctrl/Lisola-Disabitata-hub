@@ -1,5 +1,8 @@
 {
   "projects": {
-    "default": "jrt7-a846d"
-  }
+    "default": "l-isola-disabitata---prod-hub",
+    "defualt": "l-isola-disabitata---prod-hub"
+  },
+  "targets": {},
+  "etags": {}
 }
