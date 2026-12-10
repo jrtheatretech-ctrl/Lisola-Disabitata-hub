@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L'Isola Disabitata — Prod Hub</title>
+  <style>
+    :root { --bg: #0f172a; --text: #f8fafc; --muted: rgba(248, 250, 252, 0.85); --radius: 14px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background-color: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 40px 20px 64px; }
+    .container { max-width: 1040px; margin: 0 auto; }
+    .hero { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 36px; }
+    .logo-badge { background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; padding: 14px 24px; max-width: 260px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35); }
+    .logo-fallback { font-weight: 800; letter-spacing: 0.06em; line-height: 1.05; text-transform: uppercase; }
+    .logo-fallback .line-main { font-size: 1.5rem; display: block; }
+    .logo-fallback .line-sub { font-size: 0.8rem; color: #cbd5e1; display: block; margin-top: 4px; }
+    h1 { font-size: 1.65rem; font-weight: 700; margin: 28px 0 0; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+    .card { display: flex; flex-direction: column; text-decoration: none; color: var(--text); border-radius: var(--radius); overflow: hidden; background: var(--card-color, #1e293b); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28); transition: transform 0.16s ease; }
+    .card:hover { transform: translateY(-4px); }
+    .card-thumb { background: #ffffff; aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center; color: #334155; font-size: 0.9rem; font-weight: 600; }
+    .card-body { padding: 18px 20px 22px; }
+    .card-title { margin: 0 0 6px; font-size: 1.15rem; font-weight: 700; }
+    .card-desc { margin: 0; font-size: 0.92rem; line-height: 1.45; color: var(--muted); }
+    .card--green { --card-color: #156b45; } .card--brown { --card-color: #854d27; } .card--red { --card-color: #8f1d2c; }
+    .card--amber { --card-color: #b47b14; } .card--purple { --card-color: #4c2a85; } .card--blue { --card-color: #1e4d8c; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="logo-badge">
+        <div class="logo-fallback">
+          <span class="line-main">L'ISOLA DISABITATA</span>
+          <span class="line-sub">PROD HUB</span>
+        </div>
+      </div>
+      <h1>Quick Links</h1>
+    </header>
+    <main class="grid">
+      <!-- REPLACE THE # WITH YOUR GOOGLE DRIVE OR WEBSITE LINKS -->
+      <a class="card card--green" href="#" target="_blank" rel="noopener">
+        <div class="card-thumb">Welcome Pack</div>
+        <div class="card-body"><h2 class="card-title">Welcome Pack</h2><p class="card-desc">Find key info about the fit-up process</p></div>
+      </a>
+      <a class="card card--brown" href="#" target="_blank" rel="noopener">
+        <div class="card-thumb">Production Schedule</div>
+        <div class="card-body"><h2 class="card-title">Production Schedule</h2><p class="card-desc">View the latest iteration of the Production Schedule</p></div>
+      </a>
+      <a class="card card--red" href="#" target="_blank" rel="noopener">
+        <div class="card-thumb">Site Induction</div>
+        <div class="card-body"><h2 class="card-title">Site Induction</h2><p class="card-desc">This induction must be completed in order to enter the theatre</p></div>
+      </a>
+      <a class="card card--amber" href="#" target="_blank" rel="noopener">
+        <div class="card-thumb">Daily Call</div>
+        <div class="card-body"><h2 class="card-title">Daily Call</h2><p class="card-desc">View the latest issued daily call</p></div>
+      </a>
+      <a class="card card--purple" href="#" target="_blank" rel="noopener">
+        <div class="card-thumb">LX Plan</div>
+        <div class="card-body"><h2 class="card-title">LX Plan</h2><p class="card-desc">View the latest iteration of the Lighting Plan</p></div>
+      </a>
+      <a class="card card--blue" href="#" target="_blank" rel="noopener">
+        <div class="card-thumb">Panels Plan</div>
+        <div class="card-body"><h2 class="card-title">Panels Plan</h2><p class="card-desc">View the construction documents for the scenic panels</p></div>
+      </a>
+    </main>
+  </div>
+</body>
+</html>
