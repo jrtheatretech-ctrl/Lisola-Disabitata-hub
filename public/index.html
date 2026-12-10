@@ -3,1154 +3,743 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>L'isola Disabitata - Production Hub</title>
-  <!-- Load Inter font and Tailwind CSS for responsive layout and visual hierarchy -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            hubGreen: '#0b2419',
-            hubBlue: '#091b33',
-            hubAmber: '#ffbf00',
-            pastelOrange: '#ffd8a8',
-            pastelPeach: '#ffe5d9',
-            pastelRed: '#ffc9c9',
-            pastelBlue: '#d0ebff',
-            pastelGreen: '#d3f9d8',
-            pastelPurple: '#e5dbff',
-          },
-        },
-      },
-    };
-  </script>
-</head>
-<body class="min-h-screen bg-hubGreen text-slate-900 font-sans antialiased flex flex-col">
+  <title>L'isola Disabitata — Production Hub</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --text: #1e242b;
+      --muted: #5a6573;
+      --border: #dfe4ea;
+      --white: #ffffff;
+      --shadow: 0 6px 18px rgba(16, 24, 40, 0.06);
+      --radius: 16px;
+    }
 
-  <!-- Clean Dark Blue Header / Title Block -->
-  <header class="w-full bg-hubBlue border-b border-white/10 shadow-md">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex flex-col">
-        <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-hubAmber">
-          L'isola Disabitata - Production Hub
-        </h1>
-        <!-- Mode subtitle updates cleanly between Crew/Visitor view and Admin view -->
-        <p id="modeIndicator" class="text-xs text-slate-300 mt-0.5">
-          Production Documents &amp; Schedules
-        </p>
-      </div>
-      <div class="flex items-center justify-end gap-2 sm:gap-3">
-        <button
-          id="openEditorBtn"
-          type="button"
-          class="hidden px-3.5 py-2.5 rounded-lg bg-hubAmber text-hubBlue hover:bg-amber-300 font-bold text-xs sm:text-sm transition duration-150 focus:outline-none focus:ring-2 focus:ring-white cursor-pointer"
-        >
-          Edit Routes
-        </button>
-        <button
-          id="adminLoginBtn"
-          type="button"
-          class="px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 active:bg-white/15 text-hubAmber border border-hubAmber/40 font-semibold text-xs sm:text-sm sm:text-base transition duration-150 focus:outline-none focus:ring-2 focus:ring-hubAmber focus:ring-offset-2 focus:ring-offset-hubBlue cursor-pointer"
-        >
-          Admin Log In
-        </button>
-      </div>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .admin-badge {
+      display: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #e6f4ea;
+      color: #137333;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    body.is-admin .admin-badge {
+      display: inline-block;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover {
+      background: #f0f2f5;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.primary {
+      background: #1e242b;
+      color: var(--white);
+      border-color: #1e242b;
+    }
+
+    button.primary:hover {
+      background: #323b46;
+    }
+
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 32px auto;
+      padding: 0 24px;
+      flex: 1;
+    }
+
+    .status-banner {
+      display: none;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #eef4ff;
+      color: #1d4ed8;
+      font-size: 0.88rem;
+      border: 1px solid #cfe0ff;
+    }
+
+    .status-banner.visible {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 210px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    .card.clickable {
+      cursor: pointer;
+    }
+
+    .card.clickable:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(16, 24, 40, 0.1);
+    }
+
+    .card.drag-over {
+      outline: 3px dashed #1e242b;
+      outline-offset: -6px;
+    }
+
+    /* Six pastel block themes */
+    .pastel-0 { background: #fde8e8; }
+    .pastel-1 { background: #fef3c7; }
+    .pastel-2 { background: #dcfce7; }
+    .pastel-3 { background: #dbeafe; }
+    .pastel-4 { background: #ede9fe; }
+    .pastel-5 { background: #fce7f3; }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(30, 36, 43, 0.65);
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .preview-box {
+      margin-top: 16px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .preview-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .preview-file {
+      font-size: 0.94rem;
+      font-weight: 600;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .preview-route {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      word-break: break-all;
+    }
+
+    .preview-action {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #1e242b;
+    }
+
+    /* Hidden unless logged in as admin */
+    .admin-controls {
+      display: none;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(0, 0, 0, 0.15);
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    body.is-admin .admin-controls {
+      display: flex;
+    }
+
+    .dropzone-hint {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px dashed rgba(30, 36, 43, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .admin-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-btn-row button {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal h2 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .modal p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      font-size: 0.9rem;
+    }
+
+    .modal-error {
+      color: #dc2626;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>L'isola Disabitata — Production Hub</h1>
+      <p>Select any block below to view or download its production document</p>
+    </div>
+    <div class="header-actions">
+      <span class="admin-badge">Admin Mode Active</span>
+      <button id="resetRoutesBtn" style="display: none;">Reset Defaults</button>
+      <button id="authToggleBtn" class="primary">Admin Log In</button>
     </div>
   </header>
 
-  <!-- Status Banner for Feedback & Admin Upload Results -->
-  <div id="statusBannerContainer" class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 hidden">
-    <div
-      id="statusBanner"
-      class="rounded-xl px-4 py-3 text-xs sm:text-sm font-medium border flex items-center justify-between gap-3 shadow"
-      role="status"
-    >
-      <span id="statusBannerText"></span>
-      <button
-        id="dismissBannerBtn"
-        type="button"
-        aria-label="Dismiss status message"
-        class="text-xs font-bold opacity-75 hover:opacity-100 px-2 py-1 rounded cursor-pointer"
-      >
-        ✕
-      </button>
-    </div>
-  </div>
-
-  <!-- Main Content Area with Six Pastel Blocks -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col justify-center">
-    <div
-      id="blocksGrid"
-      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
-      role="region"
-      aria-label="Production sections"
-    >
-      <!-- 1- Overview Schedule (Pastel Orange) -->
-      <div
-        data-section="1"
-        role="button"
-        tabindex="0"
-        class="section-card group relative w-full min-h-[175px] sm:min-h-[195px] p-6 rounded-2xl bg-pastelOrange text-slate-900 border border-orange-300/80 shadow-md hover:shadow-xl hover:-translate-y-1 active:translate-y-0 transition-all duration-150 flex flex-col justify-between text-left focus:outline-none focus:ring-4 focus:ring-hubAmber cursor-pointer"
-      >
-        <div class="w-full flex items-start justify-between gap-2">
-          <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-            1- Overview Schedule
-          </span>
-          <span class="admin-upload-badge hidden px-2.5 py-0.5 rounded-md bg-hubBlue text-hubAmber text-[11px] font-bold shrink-0">
-            PDF Dropzone
-          </span>
-        </div>
-
-        <!-- Clean preview of what is uploaded/linked to this block -->
-        <div class="w-full my-3 p-2.5 rounded-xl bg-white/60 border border-black/10 space-y-0.5">
-          <p class="preview-filename text-xs sm:text-sm font-bold text-slate-900 truncate"></p>
-          <p class="route-preview text-[11px] font-mono text-slate-700 truncate"></p>
-        </div>
-
-        <!-- Admin-only PDF upload dropzone & file picker (hidden when logged out) -->
-        <div class="admin-upload-controls hidden w-full mb-3 p-2.5 rounded-xl border-2 border-dashed border-hubBlue/50 bg-white/45 text-slate-900">
-          <div class="flex items-center justify-between gap-2">
-            <span class="dropzone-status text-[11px] font-semibold text-slate-800">
-              Drag &amp; drop a .pdf here or choose file
-            </span>
-            <button
-              type="button"
-              class="choose-pdf-btn px-2.5 py-1 rounded-lg bg-hubBlue text-hubAmber hover:bg-slate-900 text-[11px] font-bold shrink-0 transition cursor-pointer"
-            >
-              Choose PDF
-            </button>
-          </div>
-          <input
-            type="file"
-            accept=".pdf,application/pdf"
-            class="pdf-file-input hidden"
-            aria-label="Upload PDF for 1- Overview Schedule"
-          />
-        </div>
-
-        <div class="w-full flex items-center justify-between gap-2 pt-0.5">
-          <span class="action-label text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-slate-950 transition-colors">
-            Open / Download in new tab →
-          </span>
-          <button
-            type="button"
-            class="admin-edit-btn hidden px-2.5 py-1 rounded-lg bg-hubBlue/90 hover:bg-hubBlue text-hubAmber text-[11px] font-bold transition cursor-pointer"
-          >
-            Edit Route
-          </button>
-        </div>
-      </div>
-
-      <!-- 2- Daily Call (Pastel Peach) -->
-      <div
-        data-section="2"
-        role="button"
-        tabindex="0"
-        class="section-card group relative w-full min-h-[175px] sm:min-h-[195px] p-6 rounded-2xl bg-pastelPeach text-slate-900 border border-orange-200 shadow-md hover:shadow-xl hover:-translate-y-1 active:translate-y-0 transition-all duration-150 flex flex-col justify-between text-left focus:outline-none focus:ring-4 focus:ring-hubAmber cursor-pointer"
-      >
-        <div class="w-full flex items-start justify-between gap-2">
-          <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-            2- Daily Call
-          </span>
-          <span class="admin-upload-badge hidden px-2.5 py-0.5 rounded-md bg-hubBlue text-hubAmber text-[11px] font-bold shrink-0">
-            PDF Dropzone
-          </span>
-        </div>
-
-        <div class="w-full my-3 p-2.5 rounded-xl bg-white/60 border border-black/10 space-y-0.5">
-          <p class="preview-filename text-xs sm:text-sm font-bold text-slate-900 truncate"></p>
-          <p class="route-preview text-[11px] font-mono text-slate-700 truncate"></p>
-        </div>
-
-        <div class="admin-upload-controls hidden w-full mb-3 p-2.5 rounded-xl border-2 border-dashed border-hubBlue/50 bg-white/45 text-slate-900">
-          <div class="flex items-center justify-between gap-2">
-            <span class="dropzone-status text-[11px] font-semibold text-slate-800">
-              Drag &amp; drop a .pdf here or choose file
-            </span>
-            <button
-              type="button"
-              class="choose-pdf-btn px-2.5 py-1 rounded-lg bg-hubBlue text-hubAmber hover:bg-slate-900 text-[11px] font-bold shrink-0 transition cursor-pointer"
-            >
-              Choose PDF
-            </button>
-          </div>
-          <input
-            type="file"
-            accept=".pdf,application/pdf"
-            class="pdf-file-input hidden"
-            aria-label="Upload PDF for 2- Daily Call"
-          />
-        </div>
-
-        <div class="w-full flex items-center justify-between gap-2 pt-0.5">
-          <span class="action-label text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-slate-950 transition-colors">
-            Open / Download in new tab →
-          </span>
-          <button
-            type="button"
-            class="admin-edit-btn hidden px-2.5 py-1 rounded-lg bg-hubBlue/90 hover:bg-hubBlue text-hubAmber text-[11px] font-bold transition cursor-pointer"
-          >
-            Edit Route
-          </button>
-        </div>
-      </div>
-
-      <!-- 3- Site Induction (Pastel Red) -->
-      <div
-        data-section="3"
-        role="button"
-        tabindex="0"
-        class="section-card group relative w-full min-h-[175px] sm:min-h-[195px] p-6 rounded-2xl bg-pastelRed text-slate-900 border border-rose-300/80 shadow-md hover:shadow-xl hover:-translate-y-1 active:translate-y-0 transition-all duration-150 flex flex-col justify-between text-left focus:outline-none focus:ring-4 focus:ring-hubAmber cursor-pointer"
-      >
-        <div class="w-full flex items-start justify-between gap-2">
-          <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-            3- Site Induction
-          </span>
-          <span class="admin-upload-badge hidden px-2.5 py-0.5 rounded-md bg-hubBlue text-hubAmber text-[11px] font-bold shrink-0">
-            PDF Dropzone
-          </span>
-        </div>
-
-        <div class="w-full my-3 p-2.5 rounded-xl bg-white/60 border border-black/10 space-y-0.5">
-          <p class="preview-filename text-xs sm:text-sm font-bold text-slate-900 truncate"></p>
-          <p class="route-preview text-[11px] font-mono text-slate-700 truncate"></p>
-        </div>
-
-        <div class="admin-upload-controls hidden w-full mb-3 p-2.5 rounded-xl border-2 border-dashed border-hubBlue/50 bg-white/45 text-slate-900">
-          <div class="flex items-center justify-between gap-2">
-            <span class="dropzone-status text-[11px] font-semibold text-slate-800">
-              Drag &amp; drop a .pdf here or choose file
-            </span>
-            <button
-              type="button"
-              class="choose-pdf-btn px-2.5 py-1 rounded-lg bg-hubBlue text-hubAmber hover:bg-slate-900 text-[11px] font-bold shrink-0 transition cursor-pointer"
-            >
-              Choose PDF
-            </button>
-          </div>
-          <input
-            type="file"
-            accept=".pdf,application/pdf"
-            class="pdf-file-input hidden"
-            aria-label="Upload PDF for 3- Site Induction"
-          />
-        </div>
-
-        <div class="w-full flex items-center justify-between gap-2 pt-0.5">
-          <span class="action-label text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-slate-950 transition-colors">
-            Open / Download in new tab →
-          </span>
-          <button
-            type="button"
-            class="admin-edit-btn hidden px-2.5 py-1 rounded-lg bg-hubBlue/90 hover:bg-hubBlue text-hubAmber text-[11px] font-bold transition cursor-pointer"
-          >
-            Edit Route
-          </button>
-        </div>
-      </div>
-
-      <!-- 4- Ground Plan (Pastel Blue) -->
-      <div
-        data-section="4"
-        role="button"
-        tabindex="0"
-        class="section-card group relative w-full min-h-[175px] sm:min-h-[195px] p-6 rounded-2xl bg-pastelBlue text-slate-900 border border-sky-300/80 shadow-md hover:shadow-xl hover:-translate-y-1 active:translate-y-0 transition-all duration-150 flex flex-col justify-between text-left focus:outline-none focus:ring-4 focus:ring-hubAmber cursor-pointer"
-      >
-        <div class="w-full flex items-start justify-between gap-2">
-          <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-            4- Ground Plan
-          </span>
-          <span class="admin-upload-badge hidden px-2.5 py-0.5 rounded-md bg-hubBlue text-hubAmber text-[11px] font-bold shrink-0">
-            PDF Dropzone
-          </span>
-        </div>
-
-        <div class="w-full my-3 p-2.5 rounded-xl bg-white/60 border border-black/10 space-y-0.5">
-          <p class="preview-filename text-xs sm:text-sm font-bold text-slate-900 truncate"></p>
-          <p class="route-preview text-[11px] font-mono text-slate-700 truncate"></p>
-        </div>
-
-        <div class="admin-upload-controls hidden w-full mb-3 p-2.5 rounded-xl border-2 border-dashed border-hubBlue/50 bg-white/45 text-slate-900">
-          <div class="flex items-center justify-between gap-2">
-            <span class="dropzone-status text-[11px] font-semibold text-slate-800">
-              Drag &amp; drop a .pdf here or choose file
-            </span>
-            <button
-              type="button"
-              class="choose-pdf-btn px-2.5 py-1 rounded-lg bg-hubBlue text-hubAmber hover:bg-slate-900 text-[11px] font-bold shrink-0 transition cursor-pointer"
-            >
-              Choose PDF
-            </button>
-          </div>
-          <input
-            type="file"
-            accept=".pdf,application/pdf"
-            class="pdf-file-input hidden"
-            aria-label="Upload PDF for 4- Ground Plan"
-          />
-        </div>
-
-        <div class="w-full flex items-center justify-between gap-2 pt-0.5">
-          <span class="action-label text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-slate-950 transition-colors">
-            Open / Download in new tab →
-          </span>
-          <button
-            type="button"
-            class="admin-edit-btn hidden px-2.5 py-1 rounded-lg bg-hubBlue/90 hover:bg-hubBlue text-hubAmber text-[11px] font-bold transition cursor-pointer"
-          >
-            Edit Route
-          </button>
-        </div>
-      </div>
-
-      <!-- 5- Lighting Plan (Pastel Green) -->
-      <div
-        data-section="5"
-        role="button"
-        tabindex="0"
-        class="section-card group relative w-full min-h-[175px] sm:min-h-[195px] p-6 rounded-2xl bg-pastelGreen text-slate-900 border border-emerald-300/80 shadow-md hover:shadow-xl hover:-translate-y-1 active:translate-y-0 transition-all duration-150 flex flex-col justify-between text-left focus:outline-none focus:ring-4 focus:ring-hubAmber cursor-pointer"
-      >
-        <div class="w-full flex items-start justify-between gap-2">
-          <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-            5- Lighting Plan
-          </span>
-          <span class="admin-upload-badge hidden px-2.5 py-0.5 rounded-md bg-hubBlue text-hubAmber text-[11px] font-bold shrink-0">
-            PDF Dropzone
-          </span>
-        </div>
-
-        <div class="w-full my-3 p-2.5 rounded-xl bg-white/60 border border-black/10 space-y-0.5">
-          <p class="preview-filename text-xs sm:text-sm font-bold text-slate-900 truncate"></p>
-          <p class="route-preview text-[11px] font-mono text-slate-700 truncate"></p>
-        </div>
-
-        <div class="admin-upload-controls hidden w-full mb-3 p-2.5 rounded-xl border-2 border-dashed border-hubBlue/50 bg-white/45 text-slate-900">
-          <div class="flex items-center justify-between gap-2">
-            <span class="dropzone-status text-[11px] font-semibold text-slate-800">
-              Drag &amp; drop a .pdf here or choose file
-            </span>
-            <button
-              type="button"
-              class="choose-pdf-btn px-2.5 py-1 rounded-lg bg-hubBlue text-hubAmber hover:bg-slate-900 text-[11px] font-bold shrink-0 transition cursor-pointer"
-            >
-              Choose PDF
-            </button>
-          </div>
-          <input
-            type="file"
-            accept=".pdf,application/pdf"
-            class="pdf-file-input hidden"
-            aria-label="Upload PDF for 5- Lighting Plan"
-          />
-        </div>
-
-        <div class="w-full flex items-center justify-between gap-2 pt-0.5">
-          <span class="action-label text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-slate-950 transition-colors">
-            Open / Download in new tab →
-          </span>
-          <button
-            type="button"
-            class="admin-edit-btn hidden px-2.5 py-1 rounded-lg bg-hubBlue/90 hover:bg-hubBlue text-hubAmber text-[11px] font-bold transition cursor-pointer"
-          >
-            Edit Route
-          </button>
-        </div>
-      </div>
-
-      <!-- 6- Panel Plan (Pastel Purple) -->
-      <div
-        data-section="6"
-        role="button"
-        tabindex="0"
-        class="section-card group relative w-full min-h-[175px] sm:min-h-[195px] p-6 rounded-2xl bg-pastelPurple text-slate-900 border border-violet-300/80 shadow-md hover:shadow-xl hover:-translate-y-1 active:translate-y-0 transition-all duration-150 flex flex-col justify-between text-left focus:outline-none focus:ring-4 focus:ring-hubAmber cursor-pointer"
-      >
-        <div class="w-full flex items-start justify-between gap-2">
-          <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-            6- Panel Plan
-          </span>
-          <span class="admin-upload-badge hidden px-2.5 py-0.5 rounded-md bg-hubBlue text-hubAmber text-[11px] font-bold shrink-0">
-            PDF Dropzone
-          </span>
-        </div>
-
-        <div class="w-full my-3 p-2.5 rounded-xl bg-white/60 border border-black/10 space-y-0.5">
-          <p class="preview-filename text-xs sm:text-sm font-bold text-slate-900 truncate"></p>
-          <p class="route-preview text-[11px] font-mono text-slate-700 truncate"></p>
-        </div>
-
-        <div class="admin-upload-controls hidden w-full mb-3 p-2.5 rounded-xl border-2 border-dashed border-hubBlue/50 bg-white/45 text-slate-900">
-          <div class="flex items-center justify-between gap-2">
-            <span class="dropzone-status text-[11px] font-semibold text-slate-800">
-              Drag &amp; drop a .pdf here or choose file
-            </span>
-            <button
-              type="button"
-              class="choose-pdf-btn px-2.5 py-1 rounded-lg bg-hubBlue text-hubAmber hover:bg-slate-900 text-[11px] font-bold shrink-0 transition cursor-pointer"
-            >
-              Choose PDF
-            </button>
-          </div>
-          <input
-            type="file"
-            accept=".pdf,application/pdf"
-            class="pdf-file-input hidden"
-            aria-label="Upload PDF for 6- Panel Plan"
-          />
-        </div>
-
-        <div class="w-full flex items-center justify-between gap-2 pt-0.5">
-          <span class="action-label text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-slate-950 transition-colors">
-            Open / Download in new tab →
-          </span>
-          <button
-            type="button"
-            class="admin-edit-btn hidden px-2.5 py-1 rounded-lg bg-hubBlue/90 hover:bg-hubBlue text-hubAmber text-[11px] font-bold transition cursor-pointer"
-          >
-            Edit Route
-          </button>
-        </div>
-      </div>
-    </div>
+  <main>
+    <div id="statusBanner" class="status-banner"></div>
+    <div id="blocksGrid" class="grid"></div>
   </main>
 
-  <!-- Admin Log In Modal Popup -->
-  <div
-    id="adminLoginModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-[2px]"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="adminLoginTitle"
-  >
-    <div class="w-full max-w-md rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-6 py-4 bg-hubBlue text-hubAmber flex items-center justify-between">
-        <h2 id="adminLoginTitle" class="text-lg font-bold">Admin Log In</h2>
-        <button
-          id="closeLoginModalBtn"
-          type="button"
-          aria-label="Close Admin Log In modal"
-          class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-hubAmber font-bold flex items-center justify-center transition cursor-pointer"
-        >
-          ✕
-        </button>
-      </div>
-      <form id="adminLoginForm" class="p-6 space-y-4">
-        <div>
-          <label for="adminUsername" class="block text-sm font-semibold text-slate-800 mb-1">
-            Username
-          </label>
-          <input
-            id="adminUsername"
-            name="username"
-            type="text"
-            required
-            autocomplete="username"
-            placeholder="Enter admin username"
-            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-hubBlue"
-          />
+  <!-- Admin Login Modal -->
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Admin Log In</h2>
+      <p>Sign in to upload PDFs into <code>/PDFS/</code> or edit block routes.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="adminUser">Username</label>
+          <input id="adminUser" type="text" autocomplete="username" required />
         </div>
-        <div>
-          <label for="adminPassword" class="block text-sm font-semibold text-slate-800 mb-1">
-            Password
-          </label>
-          <input
-            id="adminPassword"
-            name="password"
-            type="password"
-            required
-            autocomplete="current-password"
-            placeholder="Enter password"
-            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-hubBlue"
-          />
+        <div class="field">
+          <label for="adminPass">Password</label>
+          <input id="adminPass" type="password" autocomplete="current-password" required />
         </div>
-        <p id="loginErrorMsg" class="hidden text-xs sm:text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-          Please enter both a username and password.
-        </p>
-        <p class="text-xs text-slate-500">
-          Signs in to Admin Mode on this browser via <code class="font-mono">localStorage</code> to reveal PDF upload dropzones and route editing.
-        </p>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button
-            id="cancelLoginModalBtn"
-            type="button"
-            class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            class="px-4 py-2 rounded-lg bg-hubBlue hover:bg-slate-900 text-hubAmber text-sm font-bold transition cursor-pointer"
-          >
-            Log In
-          </button>
+        <div id="loginError" class="modal-error">Invalid username or password.</div>
+        <div class="modal-actions">
+          <button type="button" id="cancelLoginBtn">Cancel</button>
+          <button type="submit" class="primary">Log In</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Route Editor Modal (Saved to localStorage) -->
-  <div
-    id="routeEditorModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-[2px]"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="routeEditorTitle"
-  >
-    <div class="w-full max-w-2xl max-h-[90vh] rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-      <div class="px-6 py-4 bg-hubBlue text-hubAmber flex items-center justify-between shrink-0">
-        <div>
-          <h2 id="routeEditorTitle" class="text-lg font-bold">Block Route Editor</h2>
-          <p class="text-xs text-slate-300">Set <code class="font-mono">/pdfs/file.pdf</code> or <code class="font-mono">https://...</code> links · Saved in <code class="font-mono">localStorage</code></p>
+  <!-- Edit Route Modal -->
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Edit Block Route</h2>
+      <p>Update the block label or the <code>/PDFS/</code> file path.</p>
+      <form id="editForm">
+        <div class="field">
+          <label for="editTitle">Block Title</label>
+          <input id="editTitle" type="text" required />
         </div>
-        <button
-          id="closeEditorModalBtn"
-          type="button"
-          aria-label="Close Route Editor modal"
-          class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-hubAmber font-bold flex items-center justify-center transition cursor-pointer"
-        >
-          ✕
-        </button>
-      </div>
-
-      <form id="routeEditorForm" class="p-6 overflow-y-auto space-y-4 flex-1">
-        <div id="routeInputsList" class="space-y-3"></div>
-        <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
-          <button
-            id="resetRoutesBtn"
-            type="button"
-            class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
-          >
-            Reset to Defaults
-          </button>
-          <div class="flex items-center gap-2">
-            <button
-              id="cancelEditorModalBtn"
-              type="button"
-              class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              class="px-4 py-2 rounded-lg bg-hubBlue hover:bg-slate-900 text-hubAmber text-sm font-bold transition cursor-pointer"
-            >
-              Save Routes
-            </button>
-          </div>
+        <div class="field">
+          <label for="editDocName">Document Preview Name</label>
+          <input id="editDocName" type="text" placeholder="e.g. Full Score.pdf" />
+        </div>
+        <div class="field">
+          <label for="editRoute">File Route</label>
+          <input id="editRoute" type="text" placeholder="/PDFS/your-file.pdf" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancelEditBtn">Cancel</button>
+          <button type="submit" class="primary">Save Changes</button>
         </div>
       </form>
     </div>
   </div>
 
   <script>
-    // Constants for localStorage keys and local PDF helper endpoint
-    const ROUTES_STORAGE_KEY = 'lisola_prod_hub_routes_v1';
-    const ADMIN_AUTH_KEY = 'lisola_prod_hub_admin_logged_in_v1';
-    const LOCAL_UPLOAD_ENDPOINT = 'http://127.0.0.1:3001/save-pdf';
+    // Change these credentials if desired
+    const ADMIN_USERNAME = "admin";
+    const ADMIN_PASSWORD = "production2026";
+    const STORAGE_KEY = "production_hub_blocks_v2";
+    const AUTH_KEY = "production_hub_is_admin";
+    const LOCAL_UPLOAD_ENDPOINT = "http://127.0.0.1:3001/save-pdf";
 
-    // Default section metadata and root-relative /pdfs/... routes
-    const DEFAULT_SECTIONS = {
-      '1': { title: '1- Overview Schedule', route: '/pdfs/overview-schedule.pdf' },
-      '2': { title: '2- Daily Call', route: '/pdfs/daily-call.pdf' },
-      '3': { title: '3- Site Induction', route: '/pdfs/site-induction.pdf' },
-      '4': { title: '4- Ground Plan', route: '/pdfs/ground-plan.pdf' },
-      '5': { title: '5- Lighting Plan', route: '/pdfs/lighting-plan.pdf' },
-      '6': { title: '6- Panel Plan', route: '/pdfs/panel-plan.pdf' },
-    };
-
-    // DOM element references
-    const adminLoginBtn = document.getElementById('adminLoginBtn');
-    const openEditorBtn = document.getElementById('openEditorBtn');
-    const modeIndicator = document.getElementById('modeIndicator');
-
-    const statusBannerContainer = document.getElementById('statusBannerContainer');
-    const statusBanner = document.getElementById('statusBanner');
-    const statusBannerText = document.getElementById('statusBannerText');
-    const dismissBannerBtn = document.getElementById('dismissBannerBtn');
-
-    const adminLoginModal = document.getElementById('adminLoginModal');
-    const adminLoginForm = document.getElementById('adminLoginForm');
-    const adminUsernameInput = document.getElementById('adminUsername');
-    const adminPasswordInput = document.getElementById('adminPassword');
-    const loginErrorMsg = document.getElementById('loginErrorMsg');
-    const closeLoginModalBtn = document.getElementById('closeLoginModalBtn');
-    const cancelLoginModalBtn = document.getElementById('cancelLoginModalBtn');
-
-    const routeEditorModal = document.getElementById('routeEditorModal');
-    const routeEditorForm = document.getElementById('routeEditorForm');
-    const routeInputsList = document.getElementById('routeInputsList');
-    const resetRoutesBtn = document.getElementById('resetRoutesBtn');
-    const closeEditorModalBtn = document.getElementById('closeEditorModalBtn');
-    const cancelEditorModalBtn = document.getElementById('cancelEditorModalBtn');
-
-    let isAdminLoggedIn = false;
-    let blockRoutes = {};
-    // Session Blob URLs per block so dropped PDFs can be opened/downloaded immediately in local testing
-    const sessionPdfBlobs = {};
-    let lastFocusedElement = null;
-
-    // Display a status banner message without using alert()
-    function showStatus(message, tone = 'info') {
-      try {
-        if (!statusBannerContainer || !statusBanner || !statusBannerText) return;
-        statusBannerText.textContent = message;
-
-        const toneClasses = {
-          info: 'bg-white text-slate-900 border-slate-300',
-          success: 'bg-emerald-50 text-emerald-950 border-emerald-300',
-          warning: 'bg-amber-50 text-amber-950 border-amber-300',
-          error: 'bg-rose-50 text-rose-950 border-rose-300',
-        };
-
-        statusBanner.className = `rounded-xl px-4 py-3 text-xs sm:text-sm font-medium border flex items-center justify-between gap-3 shadow ${toneClasses[tone] || toneClasses.info}`;
-        statusBannerContainer.classList.remove('hidden');
-      } catch (err) {
-        console.error('Failed showing status banner:', err);
+    // Default routes inside public/PDFS/
+    const DEFAULT_BLOCKS = [
+      {
+        id: "block-1",
+        tag: "Department 01",
+        title: "Script & Libretto",
+        docName: "script-libretto.pdf",
+        route: "/PDFS/script-libretto.pdf"
+      },
+      {
+        id: "block-2",
+        tag: "Department 02",
+        title: "Score & Parts",
+        docName: "score-parts.pdf",
+        route: "/PDFS/score-parts.pdf"
+      },
+      {
+        id: "block-3",
+        tag: "Department 03",
+        title: "Stage & Set Plot",
+        docName: "stage-set-plot.pdf",
+        route: "/PDFS/stage-set-plot.pdf"
+      },
+      {
+        id: "block-4",
+        tag: "Department 04",
+        title: "Lighting & LX Cue Sheet",
+        docName: "lighting-cue-sheet.pdf",
+        route: "/PDFS/lighting-cue-sheet.pdf"
+      },
+      {
+        id: "block-5",
+        tag: "Department 05",
+        title: "Sound & AV Plot",
+        docName: "sound-av-plot.pdf",
+        route: "/PDFS/sound-av-plot.pdf"
+      },
+      {
+        id: "block-6",
+        tag: "Department 06",
+        title: "Rehearsal & Call Schedule",
+        docName: "rehearsal-schedule.pdf",
+        route: "/PDFS/rehearsal-schedule.pdf"
       }
-    }
+    ];
 
-    function hideStatus() {
+    // Holds temporary in-memory Blob URLs if local upload-server.js is offline
+    const sessionBlobUrls = {};
+    let editingIndex = null;
+
+    function loadBlocks() {
       try {
-        if (statusBannerContainer) {
-          statusBannerContainer.classList.add('hidden');
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === 6) return parsed;
         }
-      } catch (err) {
-        console.error('Failed hiding status banner:', err);
+      } catch (e) {
+        console.warn("Could not read saved blocks:", e);
       }
+      return JSON.parse(JSON.stringify(DEFAULT_BLOCKS));
     }
 
-    // Load saved block routes from localStorage, falling back cleanly to defaults
-    function loadRoutes() {
-      const defaults = {};
-      Object.keys(DEFAULT_SECTIONS).forEach((key) => {
-        defaults[key] = DEFAULT_SECTIONS[key].route;
-      });
+    let blocks = loadBlocks();
 
-      try {
-        const raw = localStorage.getItem(ROUTES_STORAGE_KEY);
-        if (!raw) return defaults;
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return defaults;
-
-        Object.keys(DEFAULT_SECTIONS).forEach((key) => {
-          if (typeof parsed[key] === 'string' && parsed[key].trim().length > 0) {
-            defaults[key] = parsed[key].trim();
-          }
-        });
-        return defaults;
-      } catch (err) {
-        console.warn('Could not read routes from localStorage:', err);
-        return defaults;
-      }
+    function saveBlocks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(blocks));
     }
 
-    // Save block routes to localStorage
-    function persistRoutes(routesObj) {
-      try {
-        localStorage.setItem(ROUTES_STORAGE_KEY, JSON.stringify(routesObj));
-      } catch (err) {
-        console.warn('Could not save routes to localStorage:', err);
-      }
+    function isAdmin() {
+      return sessionStorage.getItem(AUTH_KEY) === "true";
     }
 
-    // Sanitize a filename into lowercase kebab-case ending in .pdf
-    function sanitizePdfFilename(rawFilename) {
-      const baseName = String(rawFilename || 'document.pdf').split('/').pop().split('\\').pop();
-      const withoutExt = baseName.replace(/\.pdf$/i, '');
-      const kebabSlug = withoutExt
+    function setAdminState(loggedIn) {
+      if (loggedIn) {
+        sessionStorage.setItem(AUTH_KEY, "true");
+        document.body.classList.add("is-admin");
+        document.getElementById("authToggleBtn").textContent = "Log Out";
+        document.getElementById("resetRoutesBtn").style.display = "inline-block";
+      } else {
+        sessionStorage.removeItem(AUTH_KEY);
+        document.body.classList.remove("is-admin");
+        document.getElementById("authToggleBtn").textContent = "Admin Log In";
+        document.getElementById("resetRoutesBtn").style.display = "none";
+      }
+      renderBlocks();
+    }
+
+    function showStatus(message) {
+      const banner = document.getElementById("statusBanner");
+      banner.textContent = message;
+      banner.classList.add("visible");
+      clearTimeout(banner._timer);
+      banner._timer = setTimeout(() => banner.classList.remove("visible"), 6000);
+    }
+
+    function sanitizeFilename(originalName) {
+      const withoutExt = originalName.replace(/\.pdf$/i, "");
+      const kebab = withoutExt
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '') || 'document';
-      return `${kebabSlug}.pdf`;
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return `${kebab || "document"}.pdf`;
     }
 
-    // Format a clean preview label for whatever PDF or route is assigned to a block
-    function formatPreviewTitle(sectionId, route) {
-      const blobRecord = sessionPdfBlobs[sectionId];
-      if (blobRecord && blobRecord.filename) {
-        return `${blobRecord.filename} (Session Ready)`;
-      }
-
-      const trimmed = String(route || '').trim();
-      if (!trimmed) return 'No document assigned';
-
-      try {
-        const cleanPath = trimmed.split('#')[0].split('?')[0];
-        const parts = cleanPath.split('/').filter(Boolean);
-        if (parts.length > 0) {
-          return decodeURIComponent(parts[parts.length - 1]);
-        }
-      } catch (err) {
-        // Fallback to raw string if decoding fails
-      }
-      return trimmed;
-    }
-
-    // Check whether a route/URL points to a PDF resource
-    function isPdfTarget(route, fallbackUrl = '') {
-      const candidate = `${route || ''} ${fallbackUrl || ''}`.toLowerCase();
-      return /\.pdf(\?|#|$)/i.test(String(route || '').trim()) || candidate.includes('application/pdf');
-    }
-
-    // Resolve route into a safe URL for opening in a new tab
-    function resolveTargetUrl(route, sectionId = '') {
-      if (sectionId && sessionPdfBlobs[sectionId]) {
-        return sessionPdfBlobs[sectionId].url;
-      }
-
-      const trimmed = String(route || '').trim();
-      if (!trimmed) return null;
-
-      if (trimmed.startsWith('/')) {
-        return trimmed;
-      }
-
-      if (/^(https?:\/\/|blob:)/i.test(trimmed)) {
-        return trimmed;
-      }
-
-      if (trimmed.toLowerCase().endsWith('.pdf') && !trimmed.includes('/')) {
-        return `/pdfs/${trimmed}`;
-      }
-
-      return `/${trimmed.replace(/^\/+/, '')}`;
-    }
-
-    // Open target URL in a new tab and set download attribute for PDFs
-    function launchRouteInNewTab(sectionId, route) {
-      const blobRecord = sectionId ? sessionPdfBlobs[sectionId] : null;
-      const targetUrl = resolveTargetUrl(route, sectionId);
+    function openPdfRoute(block) {
+      const targetUrl = sessionBlobUrls[block.id] || block.route;
       if (!targetUrl) {
-        showStatus(`No document route is configured yet for ${DEFAULT_SECTIONS[sectionId]?.title || 'this block'}.`, 'warning');
+        showStatus(`No PDF is currently assigned to "${block.title}".`);
         return;
       }
 
-      const isPdf = Boolean(blobRecord) || isPdfTarget(route, targetUrl);
-      const suggestedFilename = blobRecord?.filename || sanitizePdfFilename(route.split('/').pop() || 'document.pdf');
-
-      const link = document.createElement('a');
+      // Use a real anchor click so browsers reliably open/download without pop-up blocks
+      const link = document.createElement("a");
       link.href = targetUrl;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-
-      if (isPdf) {
-        link.setAttribute('download', suggestedFilename);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      if (block.docName) {
+        link.download = block.docName;
       }
-
       document.body.appendChild(link);
       link.click();
-      link.remove();
+      document.body.removeChild(link);
     }
 
-    // Refresh visual state of all six pastel blocks according to login status
-    function renderBlocks() {
-      document.querySelectorAll('.section-card').forEach((card) => {
-        const id = card.getAttribute('data-section');
-        const route = blockRoutes[id] || DEFAULT_SECTIONS[id]?.route || '';
-        const filenameEl = card.querySelector('.preview-filename');
-        const previewEl = card.querySelector('.route-preview');
-        const actionEl = card.querySelector('.action-label');
-        const uploadBadgeEl = card.querySelector('.admin-upload-badge');
-        const uploadControlsEl = card.querySelector('.admin-upload-controls');
-        const editBtnEl = card.querySelector('.admin-edit-btn');
-        const dropStatusEl = card.querySelector('.dropzone-status');
-
-        if (filenameEl) {
-          filenameEl.textContent = formatPreviewTitle(id, route);
-        }
-        if (previewEl) {
-          previewEl.textContent = route || 'No route configured';
-        }
-        if (actionEl) {
-          actionEl.textContent = isPdfTarget(route, sessionPdfBlobs[id]?.url || '')
-            ? 'Open / Download PDF in new tab →'
-            : 'Open in new tab →';
-        }
-
-        // Show PDF upload dropzones, file pickers, and upload hints ONLY when logged in as Admin
-        if (isAdminLoggedIn) {
-          if (uploadBadgeEl) uploadBadgeEl.classList.remove('hidden');
-          if (uploadControlsEl) uploadControlsEl.classList.remove('hidden');
-          if (editBtnEl) editBtnEl.classList.remove('hidden');
-          if (dropStatusEl) {
-            dropStatusEl.textContent = sessionPdfBlobs[id]?.filename
-              ? `Uploaded: ${sessionPdfBlobs[id].filename}`
-              : 'Drag & drop a .pdf here or choose file';
-          }
-        } else {
-          if (uploadBadgeEl) uploadBadgeEl.classList.add('hidden');
-          if (uploadControlsEl) uploadControlsEl.classList.add('hidden');
-          if (editBtnEl) editBtnEl.classList.add('hidden');
-          card.classList.remove('ring-4', 'ring-hubAmber', 'scale-[1.02]');
-        }
-      });
-    }
-
-    // Update header buttons and subtitle when switching between logged-out and Admin modes
-    function syncAdminUi() {
-      if (isAdminLoggedIn) {
-        adminLoginBtn.textContent = 'Admin Log Out';
-        openEditorBtn.classList.remove('hidden');
-        modeIndicator.textContent = 'Admin Mode · Upload PDFs via drag-and-drop or file picker, or edit block routes';
-      } else {
-        adminLoginBtn.textContent = 'Admin Log In';
-        openEditorBtn.classList.add('hidden');
-        modeIndicator.textContent = 'Production Documents & Schedules';
+    async function handlePdfUpload(index, file) {
+      if (!isAdmin()) return;
+      if (!file || (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf"))) {
+        showStatus("Please select or drop a valid .pdf file.");
+        return;
       }
+
+      const cleanName = sanitizeFilename(file.name);
+      const newRoute = `/PDFS/${cleanName}`;
+
+      // Create immediate session Blob URL so clicking works right away even before git push
+      if (sessionBlobUrls[blocks[index].id]) {
+        URL.revokeObjectURL(sessionBlobUrls[blocks[index].id]);
+      }
+      sessionBlobUrls[blocks[index].id] = URL.createObjectURL(file);
+
+      blocks[index].docName = cleanName;
+      blocks[index].route = newRoute;
+      saveBlocks();
       renderBlocks();
-    }
 
-    function openModal(modalEl, focusTarget, triggerEl) {
-      if (!modalEl) return;
-      lastFocusedElement = triggerEl || document.activeElement;
-      modalEl.classList.remove('hidden');
-      modalEl.classList.add('flex');
-      if (focusTarget && typeof focusTarget.focus === 'function') {
-        focusTarget.focus();
-      }
-    }
-
-    function closeModal(modalEl) {
-      if (!modalEl) return;
-      modalEl.classList.add('hidden');
-      modalEl.classList.remove('flex');
-      if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
-        lastFocusedElement.focus();
-      }
-    }
-
-    // Build inputs inside the Route Editor modal
-    function buildRouteEditorInputs() {
-      routeInputsList.innerHTML = '';
-      Object.keys(DEFAULT_SECTIONS).forEach((id) => {
-        const section = DEFAULT_SECTIONS[id];
-        const currentRoute = blockRoutes[id] || section.route;
-
-        const row = document.createElement('div');
-        row.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5';
-
-        const label = document.createElement('label');
-        label.htmlFor = `routeInput-${id}`;
-        label.className = 'block text-sm font-bold text-slate-900';
-        label.textContent = section.title;
-
-        const input = document.createElement('input');
-        input.id = `routeInput-${id}`;
-        input.name = `route-${id}`;
-        input.type = 'text';
-        input.value = currentRoute;
-        input.placeholder = '/pdfs/your-file.pdf or https://example.com';
-        input.className = 'w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-hubBlue';
-
-        row.appendChild(label);
-        row.appendChild(input);
-        routeInputsList.appendChild(row);
-      });
-    }
-
-    // Open Route Editor modal for a specific section (only reachable when logged in)
-    function openSectionEditor(sectionId, triggerEl) {
-      if (!isAdminLoggedIn) return;
-      buildRouteEditorInputs();
-      openModal(routeEditorModal, document.getElementById(`routeInput-${sectionId}`), triggerEl);
-    }
-
-    // Process a PDF file selected or dropped by an Admin onto a block
-    async function handlePdfUploadForBlock(sectionId, file, cardEl) {
+      // Attempt to save to disk via local upload-server.js
       try {
-        if (!isAdminLoggedIn) return;
-        if (!file) return;
+        const formData = new FormData();
+        formData.append("file", file, cleanName);
+        formData.append("filename", cleanName);
+        formData.append("folder", "PDFS");
 
-        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-        if (!isPdf) {
-          showStatus(`"${file.name}" is not a PDF file. Please select or drop a .pdf file.`, 'warning');
-          return;
+        const res = await fetch(LOCAL_UPLOAD_ENDPOINT, {
+          method: "POST",
+          body: formData
+        });
+
+        if (res.ok) {
+          showStatus(`Saved "${cleanName}" to public/PDFS/ and routed ${blocks[index].title} to ${newRoute}.`);
+        } else {
+          showStatus(`Routed ${blocks[index].title} to ${newRoute} (session preview active; local server returned ${res.status}).`);
         }
+      } catch (err) {
+        showStatus(`Routed ${blocks[index].title} to ${newRoute}. Place "${cleanName}" in public/PDFS/ and push to GitHub for live access.`);
+      }
+    }
 
-        const cleanFilename = sanitizePdfFilename(file.name);
-        const cleanRoute = `/pdfs/${cleanFilename}`;
-        const sectionTitle = DEFAULT_SECTIONS[sectionId]?.title || `Section ${sectionId}`;
+    function renderBlocks() {
+      const grid = document.getElementById("blocksGrid");
+      grid.innerHTML = "";
+      const admin = isAdmin();
 
-        // Revoke previous Blob URL for this section if replacing an earlier test upload
-        if (sessionPdfBlobs[sectionId]?.url) {
-          try {
-            URL.revokeObjectURL(sessionPdfBlobs[sectionId].url);
-          } catch (revokeErr) {
-            console.warn('Could not revoke previous Blob URL:', revokeErr);
-          }
-        }
+      blocks.forEach((block, index) => {
+        const card = document.createElement("div");
+        card.className = `card pastel-${index % 6}${block.route ? " clickable" : ""}`;
 
-        const pdfBlob = file.type === 'application/pdf'
-          ? file
-          : new Blob([await file.arrayBuffer()], { type: 'application/pdf' });
-        const objectUrl = URL.createObjectURL(pdfBlob);
+        const hasFile = Boolean(block.route);
+        const displayFile = block.docName || (block.route ? block.route.split("/").pop() : "No PDF uploaded yet");
 
-        sessionPdfBlobs[sectionId] = {
-          url: objectUrl,
-          filename: cleanFilename,
-        };
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="card-tag">${block.tag}</div>
+                <div class="card-title">${block.title}</div>
+              </div>
+            </div>
 
-        blockRoutes[sectionId] = cleanRoute;
-        persistRoutes(blockRoutes);
-        renderBlocks();
+            <div class="preview-box">
+              <div class="preview-label">Uploaded Document</div>
+              <div class="preview-file">${displayFile}</div>
+              <div class="preview-route">${hasFile ? block.route : "Awaiting file"}</div>
+              ${hasFile ? `<span class="preview-action">Click block to open / download PDF &rarr;</span>` : ""}
+            </div>
+          </div>
 
-        // Attempt saving to local Node helper server at http://127.0.0.1:3001/save-pdf
-        try {
-          const response = await fetch(LOCAL_UPLOAD_ENDPOINT, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/pdf',
-              'X-Filename': cleanFilename,
-            },
-            body: pdfBlob,
+          <div class="admin-controls">
+            <div class="dropzone-hint">Drop a PDF here to route to /PDFS/</div>
+            <div class="admin-btn-row">
+              <button type="button" class="choose-file-btn">Choose PDF</button>
+              <button type="button" class="edit-route-btn">Edit Route</button>
+            </div>
+            <input type="file" accept="application/pdf,.pdf" class="hidden-file-input" style="display:none;" />
+          </div>
+        `;
+
+        // Clicking the card opens/downloads the PDF (unless clicking admin controls)
+        card.addEventListener("click", (e) => {
+          if (e.target.closest(".admin-controls")) return;
+          openPdfRoute(block);
+        });
+
+        if (admin) {
+          const fileInput = card.querySelector(".hidden-file-input");
+          const chooseBtn = card.querySelector(".choose-file-btn");
+          const editBtn = card.querySelector(".edit-route-btn");
+
+          chooseBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            fileInput.click();
           });
 
-          if (response.ok) {
-            const data = await response.json().catch(() => ({}));
-            const finalRoute = typeof data.route === 'string' && data.route.startsWith('/')
-              ? data.route
-              : cleanRoute;
+          fileInput.addEventListener("change", (e) => {
+            if (e.target.files && e.target.files[0]) {
+              handlePdfUpload(index, e.target.files[0]);
+            }
+          });
 
-            blockRoutes[sectionId] = finalRoute;
-            persistRoutes(blockRoutes);
-            renderBlocks();
+          editBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openEditModal(index);
+          });
 
-            showStatus(
-              `Uploaded "${cleanFilename}" to public/pdfs and set "${sectionTitle}" route to ${finalRoute}.`,
-              'success'
-            );
-            return;
-          }
-        } catch (networkErr) {
-          // Local helper server not running; keep session Blob URL and /pdfs/... route
-        }
-
-        showStatus(
-          `Assigned ${cleanRoute} to "${sectionTitle}" with local session preview/download ready. Save "${cleanFilename}" in public/pdfs/ when deploying.`,
-          'info'
-        );
-      } catch (err) {
-        console.error('Error handling PDF upload:', err);
-        showStatus('Something went wrong while processing the PDF file.', 'error');
-      } finally {
-        if (cardEl) {
-          cardEl.classList.remove('ring-4', 'ring-hubAmber', 'scale-[1.02]');
-        }
-      }
-    }
-
-    // Attach click, keyboard activation, file picker, and Admin-only drag-and-drop listeners to each block
-    document.querySelectorAll('.section-card').forEach((card) => {
-      const sectionId = card.getAttribute('data-section');
-      const chooseBtn = card.querySelector('.choose-pdf-btn');
-      const fileInput = card.querySelector('.pdf-file-input');
-      const editBtn = card.querySelector('.admin-edit-btn');
-      let dragDepth = 0;
-
-      // Clicking the card opens/downloads the block's target in a new tab
-      card.addEventListener('click', () => {
-        launchRouteInNewTab(sectionId, blockRoutes[sectionId]);
-      });
-
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          if (e.target === card) {
+          card.addEventListener("dragover", (e) => {
             e.preventDefault();
-            launchRouteInNewTab(sectionId, blockRoutes[sectionId]);
-          }
+            card.classList.add("drag-over");
+          });
+
+          card.addEventListener("dragleave", () => {
+            card.classList.remove("drag-over");
+          });
+
+          card.addEventListener("drop", (e) => {
+            e.preventDefault();
+            card.classList.remove("drag-over");
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+              handlePdfUpload(index, e.dataTransfer.files[0]);
+            }
+          });
         }
+
+        grid.appendChild(card);
       });
-
-      // Admin Edit Route button opens the Route Editor modal without triggering the card link
-      if (editBtn) {
-        editBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openSectionEditor(sectionId, editBtn);
-        });
-      }
-
-      // Admin Choose PDF button opens the hidden file picker for that block
-      if (chooseBtn && fileInput) {
-        chooseBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (!isAdminLoggedIn) return;
-          fileInput.click();
-        });
-
-        fileInput.addEventListener('change', (e) => {
-          const selectedFile = e.target.files && e.target.files[0];
-          handlePdfUploadForBlock(sectionId, selectedFile, card);
-          e.target.value = '';
-        });
-      }
-
-      // Drag-and-drop events only activate when logged in as Admin
-      card.addEventListener('dragenter', (e) => {
-        if (!isAdminLoggedIn) return;
-        e.preventDefault();
-        e.stopPropagation();
-        dragDepth += 1;
-        card.classList.add('ring-4', 'ring-hubAmber', 'scale-[1.02]');
-      });
-
-      card.addEventListener('dragover', (e) => {
-        if (!isAdminLoggedIn) return;
-        e.preventDefault();
-        e.stopPropagation();
-        if (e.dataTransfer) {
-          e.dataTransfer.dropEffect = 'copy';
-        }
-      });
-
-      card.addEventListener('dragleave', (e) => {
-        if (!isAdminLoggedIn) return;
-        e.preventDefault();
-        e.stopPropagation();
-        dragDepth = Math.max(0, dragDepth - 1);
-        if (dragDepth === 0) {
-          card.classList.remove('ring-4', 'ring-hubAmber', 'scale-[1.02]');
-        }
-      });
-
-      card.addEventListener('drop', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        dragDepth = 0;
-        card.classList.remove('ring-4', 'ring-hubAmber', 'scale-[1.02]');
-        if (!isAdminLoggedIn) return;
-        const droppedFile = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        handlePdfUploadForBlock(sectionId, droppedFile, card);
-      });
-    });
-
-    // Prevent browser from opening dropped files outside target dropzones
-    window.addEventListener('dragover', (e) => e.preventDefault());
-    window.addEventListener('drop', (e) => e.preventDefault());
-
-    // Admin Log In / Log Out button handler
-    adminLoginBtn.addEventListener('click', () => {
-      if (isAdminLoggedIn) {
-        isAdminLoggedIn = false;
-        try {
-          localStorage.removeItem(ADMIN_AUTH_KEY);
-        } catch (err) {
-          console.error('Failed clearing admin session:', err);
-        }
-        syncAdminUi();
-        showStatus('Logged out. PDF upload controls are hidden and blocks display document previews.', 'info');
-        return;
-      }
-
-      loginErrorMsg.classList.add('hidden');
-      adminUsernameInput.value = '';
-      adminPasswordInput.value = '';
-      openModal(adminLoginModal, adminUsernameInput, adminLoginBtn);
-    });
-
-    // Admin Log In form submission handler
-    adminLoginForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const username = adminUsernameInput.value.trim();
-      const password = adminPasswordInput.value;
-
-      if (!username || !password) {
-        loginErrorMsg.classList.remove('hidden');
-        return;
-      }
-
-      loginErrorMsg.classList.add('hidden');
-      isAdminLoggedIn = true;
-      try {
-        localStorage.setItem(ADMIN_AUTH_KEY, 'true');
-      } catch (err) {
-        console.error('Failed saving admin session:', err);
-      }
-
-      closeModal(adminLoginModal);
-      syncAdminUi();
-      showStatus(`Signed in as "${username}". PDF upload dropzones and route editing are now visible.`, 'success');
-    });
-
-    // Header Edit Routes button handler
-    openEditorBtn.addEventListener('click', () => {
-      if (!isAdminLoggedIn) return;
-      buildRouteEditorInputs();
-      openModal(routeEditorModal, routeInputsList.querySelector('input'), openEditorBtn);
-    });
-
-    // Save edited routes from modal to localStorage
-    routeEditorForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!isAdminLoggedIn) return;
-
-      const updated = {};
-      Object.keys(DEFAULT_SECTIONS).forEach((id) => {
-        const inputEl = document.getElementById(`routeInput-${id}`);
-        const val = inputEl ? inputEl.value.trim() : '';
-        updated[id] = val || DEFAULT_SECTIONS[id].route;
-      });
-
-      blockRoutes = updated;
-      persistRoutes(blockRoutes);
-      renderBlocks();
-      closeModal(routeEditorModal);
-      showStatus('Saved block routes to localStorage.', 'success');
-    });
-
-    // Reset routes back to default /pdfs/... paths
-    resetRoutesBtn.addEventListener('click', () => {
-      if (!isAdminLoggedIn) return;
-
-      const defaultsCopy = {};
-      Object.keys(DEFAULT_SECTIONS).forEach((id) => {
-        defaultsCopy[id] = DEFAULT_SECTIONS[id].route;
-      });
-      blockRoutes = defaultsCopy;
-      persistRoutes(blockRoutes);
-      buildRouteEditorInputs();
-      renderBlocks();
-      showStatus('Reset all six block routes to default /pdfs/... paths.', 'info');
-    });
-
-    // Modal close and backdrop dismissal listeners
-    closeLoginModalBtn.addEventListener('click', () => closeModal(adminLoginModal));
-    cancelLoginModalBtn.addEventListener('click', () => closeModal(adminLoginModal));
-    adminLoginModal.addEventListener('click', (e) => {
-      if (e.target === adminLoginModal) closeModal(adminLoginModal);
-    });
-
-    closeEditorModalBtn.addEventListener('click', () => closeModal(routeEditorModal));
-    cancelEditorModalBtn.addEventListener('click', () => closeModal(routeEditorModal));
-    routeEditorModal.addEventListener('click', (e) => {
-      if (e.target === routeEditorModal) closeModal(routeEditorModal);
-    });
-
-    dismissBannerBtn.addEventListener('click', hideStatus);
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (routeEditorModal && !routeEditorModal.classList.contains('hidden')) {
-          closeModal(routeEditorModal);
-        } else if (adminLoginModal && !adminLoginModal.classList.contains('hidden')) {
-          closeModal(adminLoginModal);
-        }
-      }
-    });
-
-    // Initialize state on load (logged out by default)
-    blockRoutes = loadRoutes();
-    try {
-      isAdminLoggedIn = localStorage.getItem(ADMIN_AUTH_KEY) === 'true';
-    } catch (err) {
-      isAdminLoggedIn = false;
     }
-    syncAdminUi();
+
+    // Auth Modal Controls
+    const loginModal = document.getElementById("loginModal");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+
+    document.getElementById("authToggleBtn").addEventListener("click", () => {
+      if (isAdmin()) {
+        setAdminState(false);
+        showStatus("Logged out of Admin mode.");
+      } else {
+        loginError.style.display = "none";
+        loginForm.reset();
+        loginModal.classList.add("open");
+        document.getElementById("adminUser").focus();
+      }
+    });
+
+    document.getElementById("cancelLoginBtn").addEventListener("click", () => {
+      loginModal.classList.remove("open");
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = document.getElementById("adminUser").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      if (user === ADMIN_USERNAME && pass === ADMIN_PASSWORD) {
+        loginModal.classList.remove("open");
+        setAdminState(true);
+        showStatus("Logged in as Admin. Drag and drop PDFs onto any block to update.");
+      } else {
+        loginError.style.display = "block";
+      }
+    });
+
+    // Edit Route Modal Controls
+    const editModal = document.getElementById("editModal");
+    const editForm = document.getElementById("editForm");
+
+    function openEditModal(index) {
+      editingIndex = index;
+      const b = blocks[index];
+      document.getElementById("editTitle").value = b.title;
+      document.getElementById("editDocName").value = b.docName || "";
+      document.getElementById("editRoute").value = b.route || "";
+      editModal.classList.add("open");
+    }
+
+    document.getElementById("cancelEditBtn").addEventListener("click", () => {
+      editModal.classList.remove("open");
+    });
+
+    editForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (editingIndex === null) return;
+      blocks[editingIndex].title = document.getElementById("editTitle").value.trim() || blocks[editingIndex].title;
+      blocks[editingIndex].docName = document.getElementById("editDocName").value.trim();
+      blocks[editingIndex].route = document.getElementById("editRoute").value.trim();
+      saveBlocks();
+      editModal.classList.remove("open");
+      renderBlocks();
+      showStatus(`Updated "${blocks[editingIndex].title}".`);
+    });
+
+    document.getElementById("resetRoutesBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      blocks = loadBlocks();
+      renderBlocks();
+      showStatus("Reset all block routes back to default /PDFS/ paths.");
+    });
+
+    // Initialize
+    setAdminState(isAdmin());
   </script>
 </body>
 </html>
