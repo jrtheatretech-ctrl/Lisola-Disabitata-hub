@@ -57,6 +57,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .admin-badge {
@@ -86,12 +87,17 @@
       transition: background 0.15s ease, transform 0.1s ease;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       background: #f0f2f5;
     }
 
-    button:active {
+    button:active:not(:disabled) {
       transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     button.primary {
@@ -100,7 +106,7 @@
       border-color: #1e242b;
     }
 
-    button.primary:hover {
+    button.primary:hover:not(:disabled) {
       background: #323b46;
     }
 
@@ -160,7 +166,6 @@
       outline-offset: -6px;
     }
 
-    /* Six pastel block themes */
     .pastel-0 { background: #fde8e8; }
     .pastel-1 { background: #fef3c7; }
     .pastel-2 { background: #dcfce7; }
@@ -228,7 +233,6 @@
       color: #1e242b;
     }
 
-    /* Hidden unless logged in as admin */
     .admin-controls {
       display: none;
       margin-top: 16px;
@@ -265,7 +269,6 @@
       font-size: 0.8rem;
     }
 
-    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -343,7 +346,7 @@
       <p>Select any block below to view or download its production document</p>
     </div>
     <div class="header-actions">
-      <span class="admin-badge">Admin Mode Active</span>
+      <span id="adminBadge" class="admin-badge">Signed in</span>
       <button id="resetRoutesBtn" style="display: none;">Reset Defaults</button>
       <button id="authToggleBtn" class="primary">Admin Log In</button>
     </div>
@@ -354,24 +357,24 @@
     <div id="blocksGrid" class="grid"></div>
   </main>
 
-  <!-- Admin Login Modal -->
+  <!-- Firebase Auth Login Modal -->
   <div id="loginModal" class="modal-backdrop">
     <div class="modal">
       <h2>Admin Log In</h2>
-      <p>Sign in to upload PDFs into <code>/PDFS/</code> or edit block routes.</p>
+      <p>Sign in with your Firebase Authentication account to upload PDFs to <code>/PDFS/</code> or edit block routes.</p>
       <form id="loginForm">
         <div class="field">
-          <label for="adminUser">Username</label>
-          <input id="adminUser" type="text" autocomplete="username" required />
+          <label for="adminEmail">Email</label>
+          <input id="adminEmail" type="email" autocomplete="username" required />
         </div>
         <div class="field">
           <label for="adminPass">Password</label>
           <input id="adminPass" type="password" autocomplete="current-password" required />
         </div>
-        <div id="loginError" class="modal-error">Invalid username or password.</div>
+        <div id="loginError" class="modal-error">Sign-in failed. Check your email and password.</div>
         <div class="modal-actions">
           <button type="button" id="cancelLoginBtn">Cancel</button>
-          <button type="submit" class="primary">Log In</button>
+          <button type="submit" id="loginSubmitBtn" class="primary">Log In</button>
         </div>
       </form>
     </div>
@@ -389,7 +392,7 @@
         </div>
         <div class="field">
           <label for="editDocName">Document Preview Name</label>
-          <input id="editDocName" type="text" placeholder="e.g. Full Score.pdf" />
+          <input id="editDocName" type="text" placeholder="e.g. score-parts.pdf" />
         </div>
         <div class="field">
           <label for="editRoute">File Route</label>
@@ -403,15 +406,30 @@
     </div>
   </div>
 
-  <script>
-    // Change these credentials if desired
-    const ADMIN_USERNAME = "admin";
-    const ADMIN_PASSWORD = "production2026";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDdGVSdgixJ1rUNZXFwxoJx32rjCB4X95o",
+      authDomain: "l-isola-disabitata---prod-hub.firebaseapp.com",
+      projectId: "l-isola-disabitata---prod-hub",
+      storageBucket: "l-isola-disabitata---prod-hub.firebasestorage.app",
+      messagingSenderId: "126481438978",
+      appId: "1:126481438978:web:9f9c7b06c4852e0676ca1b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
     const STORAGE_KEY = "production_hub_blocks_v2";
-    const AUTH_KEY = "production_hub_is_admin";
     const LOCAL_UPLOAD_ENDPOINT = "http://127.0.0.1:3001/save-pdf";
 
-    // Default routes inside public/PDFS/
     const DEFAULT_BLOCKS = [
       {
         id: "block-1",
@@ -457,8 +475,8 @@
       }
     ];
 
-    // Holds temporary in-memory Blob URLs if local upload-server.js is offline
     const sessionBlobUrls = {};
+    let currentUser = null;
     let editingIndex = null;
 
     function loadBlocks() {
@@ -481,20 +499,25 @@
     }
 
     function isAdmin() {
-      return sessionStorage.getItem(AUTH_KEY) === "true";
+      return Boolean(currentUser);
     }
 
-    function setAdminState(loggedIn) {
-      if (loggedIn) {
-        sessionStorage.setItem(AUTH_KEY, "true");
+    function applyAuthUI(user) {
+      currentUser = user;
+      const badge = document.getElementById("adminBadge");
+      const authBtn = document.getElementById("authToggleBtn");
+      const resetBtn = document.getElementById("resetRoutesBtn");
+
+      if (user) {
         document.body.classList.add("is-admin");
-        document.getElementById("authToggleBtn").textContent = "Log Out";
-        document.getElementById("resetRoutesBtn").style.display = "inline-block";
+        badge.textContent = `Signed in: ${user.email || "Admin"}`;
+        authBtn.textContent = "Log Out";
+        resetBtn.style.display = "inline-block";
       } else {
-        sessionStorage.removeItem(AUTH_KEY);
         document.body.classList.remove("is-admin");
-        document.getElementById("authToggleBtn").textContent = "Admin Log In";
-        document.getElementById("resetRoutesBtn").style.display = "none";
+        badge.textContent = "Signed in";
+        authBtn.textContent = "Admin Log In";
+        resetBtn.style.display = "none";
       }
       renderBlocks();
     }
@@ -524,7 +547,6 @@
         return;
       }
 
-      // Use a real anchor click so browsers reliably open/download without pop-up blocks
       const link = document.createElement("a");
       link.href = targetUrl;
       link.target = "_blank";
@@ -547,7 +569,6 @@
       const cleanName = sanitizeFilename(file.name);
       const newRoute = `/PDFS/${cleanName}`;
 
-      // Create immediate session Blob URL so clicking works right away even before git push
       if (sessionBlobUrls[blocks[index].id]) {
         URL.revokeObjectURL(sessionBlobUrls[blocks[index].id]);
       }
@@ -558,7 +579,6 @@
       saveBlocks();
       renderBlocks();
 
-      // Attempt to save to disk via local upload-server.js
       try {
         const formData = new FormData();
         formData.append("file", file, cleanName);
@@ -619,7 +639,6 @@
           </div>
         `;
 
-        // Clicking the card opens/downloads the PDF (unless clicking admin controls)
         card.addEventListener("click", (e) => {
           if (e.target.closest(".admin-controls")) return;
           openPdfRoute(block);
@@ -668,20 +687,25 @@
       });
     }
 
-    // Auth Modal Controls
+    // Firebase Auth Modal & Sign-In / Sign-Out
     const loginModal = document.getElementById("loginModal");
     const loginForm = document.getElementById("loginForm");
     const loginError = document.getElementById("loginError");
+    const loginSubmitBtn = document.getElementById("loginSubmitBtn");
 
-    document.getElementById("authToggleBtn").addEventListener("click", () => {
+    document.getElementById("authToggleBtn").addEventListener("click", async () => {
       if (isAdmin()) {
-        setAdminState(false);
-        showStatus("Logged out of Admin mode.");
+        try {
+          await signOut(auth);
+          showStatus("Signed out of Firebase.");
+        } catch (err) {
+          showStatus(`Sign-out error: ${err.message}`);
+        }
       } else {
         loginError.style.display = "none";
         loginForm.reset();
         loginModal.classList.add("open");
-        document.getElementById("adminUser").focus();
+        document.getElementById("adminEmail").focus();
       }
     });
 
@@ -689,16 +713,25 @@
       loginModal.classList.remove("open");
     });
 
-    loginForm.addEventListener("submit", (e) => {
+    loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const user = document.getElementById("adminUser").value.trim();
+      const email = document.getElementById("adminEmail").value.trim();
       const pass = document.getElementById("adminPass").value;
-      if (user === ADMIN_USERNAME && pass === ADMIN_PASSWORD) {
+
+      loginError.style.display = "none";
+      loginSubmitBtn.disabled = true;
+      loginSubmitBtn.textContent = "Signing in...";
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
         loginModal.classList.remove("open");
-        setAdminState(true);
-        showStatus("Logged in as Admin. Drag and drop PDFs onto any block to update.");
-      } else {
+        showStatus("Signed in with Firebase. Drag and drop PDFs onto any block to update.");
+      } catch (err) {
+        loginError.textContent = err.message || "Sign-in failed. Check your email and password.";
         loginError.style.display = "block";
+      } finally {
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.textContent = "Log In";
       }
     });
 
@@ -707,6 +740,7 @@
     const editForm = document.getElementById("editForm");
 
     function openEditModal(index) {
+      if (!isAdmin()) return;
       editingIndex = index;
       const b = blocks[index];
       document.getElementById("editTitle").value = b.title;
@@ -721,7 +755,7 @@
 
     editForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (editingIndex === null) return;
+      if (!isAdmin() || editingIndex === null) return;
       blocks[editingIndex].title = document.getElementById("editTitle").value.trim() || blocks[editingIndex].title;
       blocks[editingIndex].docName = document.getElementById("editDocName").value.trim();
       blocks[editingIndex].route = document.getElementById("editRoute").value.trim();
@@ -732,14 +766,16 @@
     });
 
     document.getElementById("resetRoutesBtn").addEventListener("click", () => {
+      if (!isAdmin()) return;
       localStorage.removeItem(STORAGE_KEY);
       blocks = loadBlocks();
       renderBlocks();
       showStatus("Reset all block routes back to default /PDFS/ paths.");
     });
 
-    // Initialize
-    setAdminState(isAdmin());
+    onAuthStateChanged(auth, (user) => {
+      applyAuthUI(user);
+    });
   </script>
 </body>
 </html>
