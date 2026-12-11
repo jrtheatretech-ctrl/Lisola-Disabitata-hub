@@ -176,18 +176,9 @@
       gap: 12px;
     }
 
-    .card-tag {
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: rgba(30, 36, 43, 0.65);
-    }
-
     .card-title {
       font-size: 1.2rem;
       font-weight: 700;
-      margin-top: 4px;
     }
 
     .preview-box {
@@ -413,7 +404,7 @@
         </div>
         <div class="field">
           <label for="editDocName">Display Label / Filename</label>
-          <input id="editDocName" type="text" placeholder="e.g. score-parts.pdf or Rehearsal Folder" />
+          <input id="editDocName" type="text" placeholder="e.g. overview-schedule.pdf or Rehearsal Folder" />
         </div>
         <div class="field">
           <label for="editRoute">PDF Route or External URL</label>
@@ -448,51 +439,45 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
 
-    const STORAGE_KEY = "production_hub_blocks_v3";
+    const STORAGE_KEY = "production_hub_blocks_v4";
     const LOCAL_UPLOAD_ENDPOINT = "http://127.0.0.1:3001/save-pdf";
 
     const DEFAULT_BLOCKS = [
       {
         id: "block-1",
-        tag: "Department 01",
-        title: "Script & Libretto",
-        docName: "script-libretto.pdf",
-        route: "/PDFS/script-libretto.pdf"
+        title: "Overview Schedule",
+        docName: "overview-schedule.pdf",
+        route: "/PDFS/overview-schedule.pdf"
       },
       {
         id: "block-2",
-        tag: "Department 02",
-        title: "Score & Parts",
-        docName: "score-parts.pdf",
-        route: "/PDFS/score-parts.pdf"
+        title: "Daily Call",
+        docName: "daily-call.pdf",
+        route: "/PDFS/daily-call.pdf"
       },
       {
         id: "block-3",
-        tag: "Department 03",
-        title: "Stage & Set Plot",
-        docName: "stage-set-plot.pdf",
-        route: "/PDFS/stage-set-plot.pdf"
+        title: "Site Induction",
+        docName: "site-induction.pdf",
+        route: "/PDFS/site-induction.pdf"
       },
       {
         id: "block-4",
-        tag: "Department 04",
-        title: "Lighting & LX Cue Sheet",
-        docName: "lighting-cue-sheet.pdf",
-        route: "/PDFS/lighting-cue-sheet.pdf"
+        title: "Lighting Plan",
+        docName: "lighting-plan.pdf",
+        route: "/PDFS/lighting-plan.pdf"
       },
       {
         id: "block-5",
-        tag: "Department 05",
-        title: "Sound & AV Plot",
-        docName: "sound-av-plot.pdf",
-        route: "/PDFS/sound-av-plot.pdf"
+        title: "Ground Plan",
+        docName: "ground-plan.pdf",
+        route: "/PDFS/ground-plan.pdf"
       },
       {
         id: "block-6",
-        tag: "Department 06",
-        title: "Rehearsal & Call Schedule",
-        docName: "rehearsal-schedule.pdf",
-        route: "/PDFS/rehearsal-schedule.pdf"
+        title: "Panel Plan",
+        docName: "panel-plan.pdf",
+        route: "/PDFS/panel-plan.pdf"
       }
     ];
 
@@ -634,7 +619,6 @@
           <div>
             <div class="card-top">
               <div>
-                <div class="card-tag">${block.tag}</div>
                 <div class="card-title">${block.title}</div>
               </div>
             </div>
