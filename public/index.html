@@ -154,7 +154,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 200px;
+      min-height: 220px;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
       position: relative;
     }
@@ -188,13 +188,49 @@
       font-weight: 700;
     }
 
+    .pdf-preview-frame {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 150px;
+      max-height: 185px;
+      overflow: hidden;
+    }
+
+    .pdf-preview-canvas {
+      max-width: 100%;
+      max-height: 165px;
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      background: #ffffff;
+      display: none;
+    }
+
+    .pdf-preview-canvas.ready {
+      display: block;
+    }
+
+    .pdf-preview-fallback {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 12px;
+    }
+
     .preview-box {
       display: none;
-      margin-top: 16px;
+      margin-top: 12px;
       background: rgba(255, 255, 255, 0.78);
       border: 1px solid rgba(0, 0, 0, 0.06);
       border-radius: 12px;
-      padding: 14px;
+      padding: 12px 14px;
     }
 
     body.is-admin .preview-box {
@@ -202,7 +238,7 @@
     }
 
     .preview-label {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
       color: var(--muted);
       text-transform: uppercase;
@@ -210,18 +246,10 @@
     }
 
     .preview-file {
-      font-size: 0.96rem;
+      font-size: 0.92rem;
       font-weight: 700;
-      margin-top: 4px;
-      word-break: break-word;
-    }
-
-    .preview-route {
-      font-size: 0.79rem;
-      color: var(--muted);
       margin-top: 3px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      word-break: break-all;
+      word-break: break-word;
     }
 
     .guest-links {
@@ -433,6 +461,10 @@
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs";
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDdGVSdgixJ1rUNZXFwxoJx32rjCB4X95o",
@@ -446,7 +478,7 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
 
-    const STORAGE_KEY = "production_hub_blocks_v4";
+    const STORAGE_KEY = "production_hub_blocks_v5";
     const LOCAL_UPLOAD_ENDPOINT = "http://127.0.0.1:3001/save-pdf";
 
     const DEFAULT_BLOCKS = [
@@ -491,6 +523,7 @@
     const sessionBlobUrls = {};
     let currentUser = null;
     let editingIndex = null;
+    let renderToken = 0;
 
     function loadBlocks() {
       try {
@@ -517,6 +550,12 @@
 
     function isExternalUrl(url) {
       return /^https?:\/\//i.test(url || "");
+    }
+
+    function looksLikePdf(url) {
+      if (!url) return false;
+      if (url.startsWith("blob:")) return true;
+      return /\.pdf(\?|#|$)/i.test(url);
     }
 
     function applyAuthUI(user) {
@@ -555,6 +594,48 @@
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
       return `${kebab || "document"}.pdf`;
+    }
+
+    async function renderPdfPageOne(canvas, fallbackEl, pdfUrl, token) {
+      if (!looksLikePdf(pdfUrl)) {
+        canvas.classList.remove("ready");
+        fallbackEl.textContent = pdfUrl ? "External resource preview" : "No PDF assigned";
+        fallbackEl.style.display = "block";
+        return;
+      }
+
+      fallbackEl.textContent = "Loading page 1 preview...";
+      fallbackEl.style.display = "block";
+      canvas.classList.remove("ready");
+
+      try {
+        const loadingTask = pdfjsLib.getDocument(pdfUrl);
+        const pdf = await loadingTask.promise;
+        if (token !== renderToken) return;
+
+        const page = await pdf.getPage(1);
+        if (token !== renderToken) return;
+
+        const baseViewport = page.getViewport({ scale: 1 });
+        const targetWidth = 240;
+        const scale = targetWidth / baseViewport.width;
+        const viewport = page.getViewport({ scale });
+
+        const ctx = canvas.getContext("2d");
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
+
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        if (token !== renderToken) return;
+
+        fallbackEl.style.display = "none";
+        canvas.classList.add("ready");
+      } catch (err) {
+        if (token !== renderToken) return;
+        canvas.classList.remove("ready");
+        fallbackEl.textContent = "Page 1 preview unavailable";
+        fallbackEl.style.display = "block";
+      }
     }
 
     async function handlePdfUpload(index, file) {
@@ -599,6 +680,7 @@
     }
 
     function renderBlocks() {
+      const token = ++renderToken;
       const grid = document.getElementById("blocksGrid");
       grid.innerHTML = "";
       const admin = isAdmin();
@@ -630,12 +712,16 @@
               </div>
             </div>
 
+            <div class="pdf-preview-frame">
+              <canvas class="pdf-preview-canvas"></canvas>
+              <div class="pdf-preview-fallback">Loading page 1 preview...</div>
+            </div>
+
             ${primaryActionMarkup}
 
             <div class="preview-box">
               <div class="preview-label">${external ? "Linked Resource" : "Assigned Document"}</div>
               <div class="preview-file">${displayFile}</div>
-              <div class="preview-route">${hasLink ? block.route : "Awaiting file or link"}</div>
             </div>
           </div>
 
@@ -648,6 +734,10 @@
             <input type="file" accept="application/pdf,.pdf" class="hidden-file-input" style="display:none;" />
           </div>
         `;
+
+        const canvas = card.querySelector(".pdf-preview-canvas");
+        const fallbackEl = card.querySelector(".pdf-preview-fallback");
+        renderPdfPageOne(canvas, fallbackEl, resolvedHref, token);
 
         if (admin) {
           const fileInput = card.querySelector(".hidden-file-input");
