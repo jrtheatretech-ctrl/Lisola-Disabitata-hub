@@ -529,8 +529,8 @@
       {
         id: "block-4",
         title: "Lighting Plan",
-        docName: "lighting-plan.pdf",
-        route: "/PDFS/lighting-plan.pdf"
+        docName: "l-isola-disabitata-lx-plan-rev-a.pdf",
+        route: "/PDFS/l-isola-disabitata-lx-plan-rev-a.pdf"
       },
       {
         id: "block-5",
@@ -743,7 +743,8 @@
         const card = document.createElement("div");
         card.className = `card pastel-${index % 6}`;
 
-        const resolvedHref = sessionBlobUrls[block.id] || block.route || "";
+        // Always prefer the permanent route over a temporary in-memory blob URL
+        const resolvedHref = block.route || sessionBlobUrls[block.id] || "";
         const hasLink = Boolean(resolvedHref);
         const external = isExternalUrl(resolvedHref);
         const displayFile = block.docName || (block.route ? block.route.split("/").pop() : "No document assigned yet");
@@ -905,6 +906,10 @@
     editForm.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!isAdmin() || editingIndex === null) return;
+      if (sessionBlobUrls[blocks[editingIndex].id]) {
+        URL.revokeObjectURL(sessionBlobUrls[blocks[editingIndex].id]);
+        delete sessionBlobUrls[blocks[editingIndex].id];
+      }
       blocks[editingIndex].title = document.getElementById("editTitle").value.trim() || blocks[editingIndex].title;
       blocks[editingIndex].docName = document.getElementById("editDocName").value.trim();
       blocks[editingIndex].route = document.getElementById("editRoute").value.trim();
@@ -916,6 +921,10 @@
 
     document.getElementById("resetRoutesBtn").addEventListener("click", () => {
       if (!isAdmin()) return;
+      Object.keys(sessionBlobUrls).forEach((key) => {
+        URL.revokeObjectURL(sessionBlobUrls[key]);
+        delete sessionBlobUrls[key];
+      });
       blocks = JSON.parse(JSON.stringify(DEFAULT_BLOCKS));
       markUnsaved(true);
       renderBlocks();
