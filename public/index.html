@@ -6,12 +6,13 @@
   <title>L'isola Disabitata — Production Hub</title>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #06402B;
+      --header-bg: #5F363C;
       --text: #1e242b;
       --muted: #5a6573;
       --border: #dfe4ea;
       --white: #ffffff;
-      --shadow: 0 6px 18px rgba(16, 24, 40, 0.06);
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
       --radius: 16px;
     }
 
@@ -24,15 +25,16 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--white);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
     header {
-      background: var(--white);
-      border-bottom: 1px solid var(--border);
+      background: var(--header-bg);
+      color: var(--white);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
       padding: 18px 28px;
       display: flex;
       align-items: center;
@@ -44,13 +46,16 @@
     .brand h1 {
       font-size: 1.35rem;
       font-weight: 700;
+      color: var(--white);
       letter-spacing: -0.02em;
     }
 
     .brand p {
       font-size: 0.88rem;
-      color: var(--muted);
+      font-weight: 700;
+      color: var(--white);
       margin-top: 2px;
+      opacity: 0.95;
     }
 
     .header-actions {
@@ -63,7 +68,7 @@
     .admin-badge {
       display: none;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       background: #e6f4ea;
       color: #137333;
       padding: 6px 10px;
@@ -83,7 +88,7 @@
       padding: 8px 14px;
       border-radius: 10px;
       font-size: 0.88rem;
-      font-weight: 600;
+      font-weight: 700;
       transition: background 0.15s ease, transform 0.1s ease;
     }
 
@@ -103,7 +108,8 @@
     button.primary {
       background: #1e242b;
       color: var(--white);
-      border-color: #1e242b;
+      font-weight: 700;
+      border-color: rgba(255, 255, 255, 0.25);
     }
 
     button.primary:hover:not(:disabled) {
@@ -113,6 +119,7 @@
     button.save-live {
       background: #137333;
       color: var(--white);
+      font-weight: 700;
       border-color: #137333;
     }
 
@@ -122,6 +129,7 @@
 
     button.danger-btn {
       color: #b91c1c;
+      font-weight: 700;
       border-color: #fecaca;
       background: #fff5f5;
     }
@@ -151,6 +159,7 @@
       background: #eef4ff;
       color: #1d4ed8;
       font-size: 0.88rem;
+      font-weight: 700;
       border: 1px solid #cfe0ff;
     }
 
@@ -170,7 +179,8 @@
       border-radius: var(--radius);
       padding: 22px;
       box-shadow: var(--shadow);
-      border: 1px solid rgba(0, 0, 0, 0.06);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      color: var(--text);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -181,7 +191,7 @@
 
     .card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(16, 24, 40, 0.1);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
     }
 
     .card.drag-over {
@@ -206,6 +216,7 @@
     .card-title {
       font-size: 1.2rem;
       font-weight: 700;
+      color: var(--text);
     }
 
     .pdf-preview-frame {
@@ -239,6 +250,7 @@
 
     .pdf-preview-fallback {
       font-size: 0.82rem;
+      font-weight: 700;
       color: var(--muted);
       text-align: center;
       padding: 12px;
@@ -259,7 +271,7 @@
 
     .preview-label {
       font-size: 0.72rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -268,12 +280,14 @@
     .preview-file {
       font-size: 0.92rem;
       font-weight: 700;
+      color: var(--text);
       margin-top: 3px;
       word-break: break-word;
     }
 
     .preview-route {
       font-size: 0.78rem;
+      font-weight: 700;
       color: var(--muted);
       margin-top: 2px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -294,7 +308,7 @@
       padding: 8px 13px;
       border-radius: 9px;
       font-size: 0.83rem;
-      font-weight: 600;
+      font-weight: 700;
       text-decoration: none;
       transition: background 0.15s ease, transform 0.1s ease;
     }
@@ -328,7 +342,7 @@
       padding: 10px 12px;
       text-align: center;
       font-size: 0.82rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text);
     }
 
@@ -348,7 +362,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.55);
       align-items: center;
       justify-content: center;
       padding: 20px;
@@ -361,15 +375,17 @@
 
     .modal {
       background: var(--white);
+      color: var(--text);
       border-radius: 16px;
       padding: 24px;
       width: 100%;
       max-width: 410px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
     }
 
     .modal h2 {
       font-size: 1.15rem;
+      font-weight: 700;
       margin-bottom: 6px;
     }
 
@@ -386,7 +402,7 @@
     .field label {
       display: block;
       font-size: 0.82rem;
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 4px;
     }
 
@@ -402,6 +418,7 @@
     .modal-error {
       color: #dc2626;
       font-size: 0.82rem;
+      font-weight: 700;
       margin-bottom: 10px;
       display: none;
     }
