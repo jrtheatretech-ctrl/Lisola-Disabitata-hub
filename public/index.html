@@ -253,7 +253,7 @@
       padding: 12px 14px;
     }
 
-    body.is-admin .preview-box {
+    body.is-admin:not(.editor-closed) .preview-box {
       display: block;
     }
 
@@ -317,7 +317,7 @@
       gap: 10px;
     }
 
-    body.is-admin .admin-controls {
+    body.is-admin:not(.editor-closed) .admin-controls {
       display: flex;
     }
 
@@ -422,6 +422,7 @@
     </div>
     <div class="header-actions">
       <span id="adminBadge" class="admin-badge">Signed in</span>
+      <button id="toggleEditorBtn" style="display: none;">Close Editor</button>
       <button id="saveLiveBtn" class="save-live" style="display: none;">Save &amp; Publish</button>
       <button id="resetRoutesBtn" style="display: none;">Reset Defaults</button>
       <button id="authToggleBtn" class="primary">Admin Log In</button>
@@ -559,6 +560,7 @@
     const sessionBlobUrls = {};
     let blocks = JSON.parse(JSON.stringify(DEFAULT_BLOCKS));
     let currentUser = null;
+    let editorOpen = true;
     let editingIndex = null;
     let renderToken = 0;
     let hasUnsavedChanges = false;
@@ -609,6 +611,10 @@
       return Boolean(currentUser);
     }
 
+    function isEditingActive() {
+      return isAdmin() && editorOpen;
+    }
+
     function isExternalUrl(url) {
       return /^https?:\/\//i.test(url || "");
     }
@@ -619,26 +625,42 @@
       return /\.pdf(\?|#|$)/i.test(url);
     }
 
+    function syncEditorModeUI() {
+      const toggleBtn = document.getElementById("toggleEditorBtn");
+      const resetBtn = document.getElementById("resetRoutesBtn");
+      const saveBtn = document.getElementById("saveLiveBtn");
+
+      if (!currentUser) {
+        document.body.classList.remove("is-admin", "editor-closed");
+        toggleBtn.style.display = "none";
+        resetBtn.style.display = "none";
+        saveBtn.style.display = "none";
+        return;
+      }
+
+      document.body.classList.add("is-admin");
+      document.body.classList.toggle("editor-closed", !editorOpen);
+      toggleBtn.style.display = "inline-block";
+      toggleBtn.textContent = editorOpen ? "Close Editor" : "Open Editor";
+      resetBtn.style.display = editorOpen ? "inline-block" : "none";
+      saveBtn.style.display = editorOpen ? "inline-block" : "none";
+    }
+
     function applyAuthUI(user) {
       currentUser = user;
       const badge = document.getElementById("adminBadge");
       const authBtn = document.getElementById("authToggleBtn");
-      const resetBtn = document.getElementById("resetRoutesBtn");
-      const saveBtn = document.getElementById("saveLiveBtn");
 
       if (user) {
-        document.body.classList.add("is-admin");
+        editorOpen = true;
         badge.textContent = `Signed in: ${user.email || "Admin"}`;
         authBtn.textContent = "Log Out";
-        resetBtn.style.display = "inline-block";
-        saveBtn.style.display = "inline-block";
       } else {
-        document.body.classList.remove("is-admin");
+        editorOpen = false;
         badge.textContent = "Signed in";
         authBtn.textContent = "Admin Log In";
-        resetBtn.style.display = "none";
-        saveBtn.style.display = "none";
       }
+      syncEditorModeUI();
       renderBlocks();
     }
 
@@ -661,7 +683,7 @@
     }
 
     function clearBlockDocument(index) {
-      if (!isAdmin()) return;
+      if (!isEditingActive()) return;
       const block = blocks[index];
       if (sessionBlobUrls[block.id]) {
         URL.revokeObjectURL(sessionBlobUrls[block.id]);
@@ -717,7 +739,7 @@
     }
 
     async function handlePdfUpload(index, file) {
-      if (!isAdmin()) return;
+      if (!isEditingActive()) return;
       if (!file || (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf"))) {
         showStatus("Please select or drop a valid .pdf file.");
         return;
@@ -761,7 +783,7 @@
       const token = ++renderToken;
       const grid = document.getElementById("blocksGrid");
       grid.innerHTML = "";
-      const admin = isAdmin();
+      const editing = isEditingActive();
 
       blocks.forEach((block, index) => {
         const card = document.createElement("div");
@@ -819,7 +841,7 @@
         const fallbackEl = card.querySelector(".pdf-preview-fallback");
         renderPdfPageOne(canvas, fallbackEl, resolvedHref, token);
 
-        if (admin) {
+        if (editing) {
           const fileInput = card.querySelector(".hidden-file-input");
           const chooseBtn = card.querySelector(".choose-file-btn");
           const editBtn = card.querySelector(".edit-route-btn");
@@ -857,6 +879,15 @@
         grid.appendChild(card);
       });
     }
+
+    // Open / Close Editor toggle
+    document.getElementById("toggleEditorBtn").addEventListener("click", () => {
+      if (!isAdmin()) return;
+      editorOpen = !editorOpen;
+      syncEditorModeUI();
+      renderBlocks();
+      showStatus(editorOpen ? "Editor opened." : "Editor closed — viewing visitor layout.");
+    });
 
     // Save & Publish button
     document.getElementById("saveLiveBtn").addEventListener("click", () => {
@@ -916,7 +947,7 @@
     const editForm = document.getElementById("editForm");
 
     function openEditModal(index) {
-      if (!isAdmin()) return;
+      if (!isEditingActive()) return;
       editingIndex = index;
       const b = blocks[index];
       document.getElementById("editTitle").value = b.title;
@@ -931,7 +962,7 @@
 
     editForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!isAdmin() || editingIndex === null) return;
+      if (!isEditingActive() || editingIndex === null) return;
       if (sessionBlobUrls[blocks[editingIndex].id]) {
         URL.revokeObjectURL(sessionBlobUrls[blocks[editingIndex].id]);
         delete sessionBlobUrls[blocks[editingIndex].id];
@@ -946,7 +977,7 @@
     });
 
     document.getElementById("resetRoutesBtn").addEventListener("click", () => {
-      if (!isAdmin()) return;
+      if (!isEditingActive()) return;
       Object.keys(sessionBlobUrls).forEach((key) => {
         URL.revokeObjectURL(sessionBlobUrls[key]);
         delete sessionBlobUrls[key];
