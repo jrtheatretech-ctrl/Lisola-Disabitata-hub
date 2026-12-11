@@ -423,7 +423,7 @@
       font-size: 1.15rem;
       font-weight: 400;
       line-height: 1.5;
-      margin-bottom: 8px;
+      margin-bottom: 14px;
     }
 
     .modal p {
@@ -504,7 +504,6 @@
   <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
     <div class="modal">
       <h2 id="loginModalTitle">Admin Log In</h2>
-      <p>Sign in with your Firebase Authentication account to edit block links or assign <code>/PDFS/</code> files.</p>
       <form id="loginForm">
         <div class="field">
           <label for="adminEmail">Email</label>
@@ -553,6 +552,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import {
       getAuth,
+      setPersistence,
+      browserLocalPersistence,
       signInWithEmailAndPassword,
       signOut,
       onAuthStateChanged
@@ -998,9 +999,10 @@
       loginSubmitBtn.textContent = "Signing in...";
 
       try {
+        await setPersistence(auth, browserLocalPersistence);
         await signInWithEmailAndPassword(auth, email, pass);
         loginModal.classList.remove("open");
-        showStatus("Signed in with Firebase. Make your edits and click 'Save & Publish' to save them for everyone.");
+        showStatus("Signed in with Firebase. Your login will be remembered on this browser until you log out.");
       } catch (err) {
         loginError.textContent = err.message || "Sign-in failed. Check your email and password.";
         loginError.style.display = "block";
