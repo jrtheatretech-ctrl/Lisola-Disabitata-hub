@@ -147,16 +147,12 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 210px;
+      min-height: 220px;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
       position: relative;
     }
 
-    .card.clickable {
-      cursor: pointer;
-    }
-
-    .card.clickable:hover {
+    .card:hover {
       transform: translateY(-2px);
       box-shadow: 0 10px 24px rgba(16, 24, 40, 0.1);
     }
@@ -172,13 +168,6 @@
     .pastel-3 { background: #dbeafe; }
     .pastel-4 { background: #ede9fe; }
     .pastel-5 { background: #fce7f3; }
-
-    .card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
 
     .card-tag {
       font-size: 0.74rem;
@@ -196,14 +185,14 @@
 
     .preview-box {
       margin-top: 16px;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.78);
       border: 1px solid rgba(0, 0, 0, 0.06);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 14px;
     }
 
     .preview-label {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       color: var(--muted);
       text-transform: uppercase;
@@ -211,26 +200,56 @@
     }
 
     .preview-file {
-      font-size: 0.94rem;
-      font-weight: 600;
+      font-size: 0.96rem;
+      font-weight: 700;
       margin-top: 4px;
       word-break: break-word;
     }
 
     .preview-route {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 3px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       word-break: break-all;
     }
 
-    .preview-action {
-      display: inline-block;
-      margin-top: 8px;
-      font-size: 0.82rem;
+    .guest-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .guest-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.83rem;
       font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .guest-link-btn.primary-link {
+      background: #1e242b;
+      color: #ffffff;
+    }
+
+    .guest-link-btn.primary-link:hover {
+      background: #323b46;
+    }
+
+    .guest-link-btn.secondary-link {
+      background: #ffffff;
       color: #1e242b;
+      border: 1px solid rgba(30, 36, 43, 0.22);
+    }
+
+    .guest-link-btn.secondary-link:hover {
+      background: #f0f2f5;
     }
 
     .admin-controls {
@@ -289,7 +308,7 @@
       border-radius: 16px;
       padding: 24px;
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
     }
 
@@ -343,7 +362,7 @@
   <header>
     <div class="brand">
       <h1>L'isola Disabitata — Production Hub</h1>
-      <p>Select any block below to view or download its production document</p>
+      <p>Use the links on each block to view PDFs, download files, or open production resources</p>
     </div>
     <div class="header-actions">
       <span id="adminBadge" class="admin-badge">Signed in</span>
@@ -361,7 +380,7 @@
   <div id="loginModal" class="modal-backdrop">
     <div class="modal">
       <h2>Admin Log In</h2>
-      <p>Sign in with your Firebase Authentication account to upload PDFs to <code>/PDFS/</code> or edit block routes.</p>
+      <p>Sign in with your Firebase Authentication account to edit block links or assign <code>/PDFS/</code> files.</p>
       <form id="loginForm">
         <div class="field">
           <label for="adminEmail">Email</label>
@@ -380,23 +399,23 @@
     </div>
   </div>
 
-  <!-- Edit Route Modal -->
+  <!-- Edit Route / Link Modal -->
   <div id="editModal" class="modal-backdrop">
     <div class="modal">
-      <h2>Edit Block Route</h2>
-      <p>Update the block label or the <code>/PDFS/</code> file path.</p>
+      <h2>Edit Block Link or PDF</h2>
+      <p>Set a <code>/PDFS/your-file.pdf</code> path or any external <code>https://</code> link.</p>
       <form id="editForm">
         <div class="field">
           <label for="editTitle">Block Title</label>
           <input id="editTitle" type="text" required />
         </div>
         <div class="field">
-          <label for="editDocName">Document Preview Name</label>
-          <input id="editDocName" type="text" placeholder="e.g. score-parts.pdf" />
+          <label for="editDocName">Display Label / Filename</label>
+          <input id="editDocName" type="text" placeholder="e.g. score-parts.pdf or Rehearsal Folder" />
         </div>
         <div class="field">
-          <label for="editRoute">File Route</label>
-          <input id="editRoute" type="text" placeholder="/PDFS/your-file.pdf" />
+          <label for="editRoute">PDF Route or External URL</label>
+          <input id="editRoute" type="text" placeholder="/PDFS/your-file.pdf or https://..." />
         </div>
         <div class="modal-actions">
           <button type="button" id="cancelEditBtn">Cancel</button>
@@ -427,9 +446,10 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
 
-    const STORAGE_KEY = "production_hub_blocks_v2";
+    const STORAGE_KEY = "production_hub_blocks_v3";
     const LOCAL_UPLOAD_ENDPOINT = "http://127.0.0.1:3001/save-pdf";
 
+    // Edit these defaults so every guest sees your permanent PDFs and links immediately
     const DEFAULT_BLOCKS = [
       {
         id: "block-1",
@@ -502,6 +522,10 @@
       return Boolean(currentUser);
     }
 
+    function isExternalUrl(url) {
+      return /^https?:\/\//i.test(url || "");
+    }
+
     function applyAuthUI(user) {
       currentUser = user;
       const badge = document.getElementById("adminBadge");
@@ -540,25 +564,6 @@
       return `${kebab || "document"}.pdf`;
     }
 
-    function openPdfRoute(block) {
-      const targetUrl = sessionBlobUrls[block.id] || block.route;
-      if (!targetUrl) {
-        showStatus(`No PDF is currently assigned to "${block.title}".`);
-        return;
-      }
-
-      const link = document.createElement("a");
-      link.href = targetUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      if (block.docName) {
-        link.download = block.docName;
-      }
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-
     async function handlePdfUpload(index, file) {
       if (!isAdmin()) return;
       if (!file || (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf"))) {
@@ -593,10 +598,10 @@
         if (res.ok) {
           showStatus(`Saved "${cleanName}" to public/PDFS/ and routed ${blocks[index].title} to ${newRoute}.`);
         } else {
-          showStatus(`Routed ${blocks[index].title} to ${newRoute} (session preview active; local server returned ${res.status}).`);
+          showStatus(`Routed ${blocks[index].title} to ${newRoute} (place "${cleanName}" in public/PDFS/ and push to GitHub so guests can open it).`);
         }
       } catch (err) {
-        showStatus(`Routed ${blocks[index].title} to ${newRoute}. Place "${cleanName}" in public/PDFS/ and push to GitHub for live access.`);
+        showStatus(`Routed ${blocks[index].title} to ${newRoute}. Place "${cleanName}" in public/PDFS/ and push to GitHub so guests can open it.`);
       }
     }
 
@@ -607,52 +612,53 @@
 
       blocks.forEach((block, index) => {
         const card = document.createElement("div");
-        card.className = `card pastel-${index % 6}${block.route ? " clickable" : ""}`;
+        card.className = `card pastel-${index % 6}`;
 
-        const hasFile = Boolean(block.route);
-        const displayFile = block.docName || (block.route ? block.route.split("/").pop() : "No PDF uploaded yet");
+        const resolvedHref = sessionBlobUrls[block.id] || block.route || "";
+        const hasLink = Boolean(resolvedHref);
+        const external = isExternalUrl(resolvedHref);
+        const displayFile = block.docName || (block.route ? block.route.split("/").pop() : "No document assigned yet");
+
+        const linksMarkup = hasLink
+          ? `
+            <div class="guest-links">
+              <a class="guest-link-btn primary-link" href="${resolvedHref}" target="_blank" rel="noopener noreferrer">
+                ${external ? "Visit Link &rarr;" : "Open PDF &rarr;"}
+              </a>
+              ${!external ? `<a class="guest-link-btn secondary-link" href="${resolvedHref}" download="${block.docName || "document.pdf"}">Download</a>` : ""}
+            </div>
+          `
+          : "";
 
         card.innerHTML = `
           <div>
-            <div class="card-top">
-              <div>
-                <div class="card-tag">${block.tag}</div>
-                <div class="card-title">${block.title}</div>
-              </div>
-            </div>
+            <div class="card-tag">${block.tag}</div>
+            <div class="card-title">${block.title}</div>
 
             <div class="preview-box">
-              <div class="preview-label">Uploaded Document</div>
+              <div class="preview-label">${external ? "Linked Resource" : "Document"}</div>
               <div class="preview-file">${displayFile}</div>
-              <div class="preview-route">${hasFile ? block.route : "Awaiting file"}</div>
-              ${hasFile ? `<span class="preview-action">Click block to open / download PDF &rarr;</span>` : ""}
+              <div class="preview-route">${hasLink ? block.route : "Awaiting file or link"}</div>
+              ${linksMarkup}
             </div>
           </div>
 
           <div class="admin-controls">
-            <div class="dropzone-hint">Drop a PDF here to route to /PDFS/</div>
+            <div class="dropzone-hint">Drop a PDF here to set /PDFS/ route</div>
             <div class="admin-btn-row">
               <button type="button" class="choose-file-btn">Choose PDF</button>
-              <button type="button" class="edit-route-btn">Edit Route</button>
+              <button type="button" class="edit-route-btn">Edit Link / Route</button>
             </div>
             <input type="file" accept="application/pdf,.pdf" class="hidden-file-input" style="display:none;" />
           </div>
         `;
-
-        card.addEventListener("click", (e) => {
-          if (e.target.closest(".admin-controls")) return;
-          openPdfRoute(block);
-        });
 
         if (admin) {
           const fileInput = card.querySelector(".hidden-file-input");
           const chooseBtn = card.querySelector(".choose-file-btn");
           const editBtn = card.querySelector(".edit-route-btn");
 
-          chooseBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            fileInput.click();
-          });
+          chooseBtn.addEventListener("click", () => fileInput.click());
 
           fileInput.addEventListener("change", (e) => {
             if (e.target.files && e.target.files[0]) {
@@ -660,10 +666,7 @@
             }
           });
 
-          editBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            openEditModal(index);
-          });
+          editBtn.addEventListener("click", () => openEditModal(index));
 
           card.addEventListener("dragover", (e) => {
             e.preventDefault();
@@ -725,7 +728,7 @@
       try {
         await signInWithEmailAndPassword(auth, email, pass);
         loginModal.classList.remove("open");
-        showStatus("Signed in with Firebase. Drag and drop PDFs onto any block to update.");
+        showStatus("Signed in with Firebase.");
       } catch (err) {
         loginError.textContent = err.message || "Sign-in failed. Check your email and password.";
         loginError.style.display = "block";
@@ -770,7 +773,7 @@
       localStorage.removeItem(STORAGE_KEY);
       blocks = loadBlocks();
       renderBlocks();
-      showStatus("Reset all block routes back to default /PDFS/ paths.");
+      showStatus("Reset all blocks back to default /PDFS/ paths.");
     });
 
     onAuthStateChanged(auth, (user) => {
