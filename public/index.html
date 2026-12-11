@@ -110,6 +110,16 @@
       background: #323b46;
     }
 
+    button.save-live {
+      background: #137333;
+      color: var(--white);
+      border-color: #137333;
+    }
+
+    button.save-live:hover:not(:disabled) {
+      background: #0f5c28;
+    }
+
     main {
       max-width: 1120px;
       width: 100%;
@@ -250,6 +260,14 @@
       font-weight: 700;
       margin-top: 3px;
       word-break: break-word;
+    }
+
+    .preview-route {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      word-break: break-all;
     }
 
     .guest-links {
@@ -394,6 +412,7 @@
     </div>
     <div class="header-actions">
       <span id="adminBadge" class="admin-badge">Signed in</span>
+      <button id="saveLiveBtn" class="save-live" style="display: none;">Save &amp; Publish</button>
       <button id="resetRoutesBtn" style="display: none;">Reset Defaults</button>
       <button id="authToggleBtn" class="primary">Admin Log In</button>
     </div>
@@ -447,7 +466,7 @@
         </div>
         <div class="modal-actions">
           <button type="button" id="cancelEditBtn">Cancel</button>
-          <button type="submit" class="primary">Save Changes</button>
+          <button type="submit" class="primary">Apply</button>
         </div>
       </form>
     </div>
@@ -461,6 +480,12 @@
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
     import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs";
 
     pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -477,8 +502,9 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = getFirestore(app);
+    const HUB_DOC_REF = doc(db, "hubConfig", "blocks");
 
-    const STORAGE_KEY = "production_hub_blocks_v5";
     const LOCAL_UPLOAD_ENDPOINT = "http://127.0.0.1:3001/save-pdf";
 
     const DEFAULT_BLOCKS = [
@@ -521,27 +547,52 @@
     ];
 
     const sessionBlobUrls = {};
+    let blocks = JSON.parse(JSON.stringify(DEFAULT_BLOCKS));
     let currentUser = null;
     let editingIndex = null;
     let renderToken = 0;
+    let hasUnsavedChanges = false;
 
-    function loadBlocks() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length === 6) return parsed;
-        }
-      } catch (e) {
-        console.warn("Could not read saved blocks:", e);
+    function markUnsaved(dirty) {
+      hasUnsavedChanges = dirty;
+      const saveBtn = document.getElementById("saveLiveBtn");
+      if (saveBtn) {
+        saveBtn.textContent = dirty ? "Save & Publish *" : "Save & Publish";
       }
-      return JSON.parse(JSON.stringify(DEFAULT_BLOCKS));
     }
 
-    let blocks = loadBlocks();
+    async function loadBlocksFromFirestore() {
+      try {
+        const snap = await getDoc(HUB_DOC_REF);
+        if (snap.exists() && Array.isArray(snap.data().items) && snap.data().items.length === 6) {
+          blocks = snap.data().items;
+        }
+      } catch (err) {
+        console.warn("Using default blocks (Firestore not loaded yet):", err);
+      }
+      renderBlocks();
+    }
 
-    function saveBlocks() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(blocks));
+    async function publishBlocksToFirestore() {
+      if (!isAdmin()) return;
+      const saveBtn = document.getElementById("saveLiveBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+
+      try {
+        await setDoc(HUB_DOC_REF, {
+          items: blocks,
+          updatedAt: new Date().toISOString(),
+          updatedBy: currentUser.email || "admin"
+        });
+        markUnsaved(false);
+        showStatus("Saved & published! All visitors will now see your updated blocks and links.");
+      } catch (err) {
+        showStatus(`Could not save to Firestore: ${err.message}`);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = hasUnsavedChanges ? "Save & Publish *" : "Save & Publish";
+      }
     }
 
     function isAdmin() {
@@ -563,17 +614,20 @@
       const badge = document.getElementById("adminBadge");
       const authBtn = document.getElementById("authToggleBtn");
       const resetBtn = document.getElementById("resetRoutesBtn");
+      const saveBtn = document.getElementById("saveLiveBtn");
 
       if (user) {
         document.body.classList.add("is-admin");
         badge.textContent = `Signed in: ${user.email || "Admin"}`;
         authBtn.textContent = "Log Out";
         resetBtn.style.display = "inline-block";
+        saveBtn.style.display = "inline-block";
       } else {
         document.body.classList.remove("is-admin");
         badge.textContent = "Signed in";
         authBtn.textContent = "Admin Log In";
         resetBtn.style.display = "none";
+        saveBtn.style.display = "none";
       }
       renderBlocks();
     }
@@ -583,7 +637,7 @@
       banner.textContent = message;
       banner.classList.add("visible");
       clearTimeout(banner._timer);
-      banner._timer = setTimeout(() => banner.classList.remove("visible"), 6000);
+      banner._timer = setTimeout(() => banner.classList.remove("visible"), 7000);
     }
 
     function sanitizeFilename(originalName) {
@@ -655,7 +709,7 @@
 
       blocks[index].docName = cleanName;
       blocks[index].route = newRoute;
-      saveBlocks();
+      markUnsaved(true);
       renderBlocks();
 
       try {
@@ -670,12 +724,12 @@
         });
 
         if (res.ok) {
-          showStatus(`Saved "${cleanName}" to public/PDFS/ and routed ${blocks[index].title} to ${newRoute}.`);
+          showStatus(`Saved "${cleanName}" to public/PDFS/. Click "Save & Publish" to update the live site.`);
         } else {
-          showStatus(`Routed ${blocks[index].title} to ${newRoute} (place "${cleanName}" in public/PDFS/ and push to GitHub so guests can open it).`);
+          showStatus(`Assigned ${newRoute}. Click "Save & Publish", and ensure "${cleanName}" is pushed to public/PDFS/.`);
         }
       } catch (err) {
-        showStatus(`Routed ${blocks[index].title} to ${newRoute}. Place "${cleanName}" in public/PDFS/ and push to GitHub so guests can open it.`);
+        showStatus(`Assigned ${newRoute}. Click "Save & Publish", and ensure "${cleanName}" is pushed to public/PDFS/.`);
       }
     }
 
@@ -722,6 +776,7 @@
             <div class="preview-box">
               <div class="preview-label">${external ? "Linked Resource" : "Assigned Document"}</div>
               <div class="preview-file">${displayFile}</div>
+              <div class="preview-route">${hasLink ? block.route : "Awaiting file or link"}</div>
             </div>
           </div>
 
@@ -776,6 +831,11 @@
       });
     }
 
+    // Save & Publish button
+    document.getElementById("saveLiveBtn").addEventListener("click", () => {
+      publishBlocksToFirestore();
+    });
+
     // Firebase Auth Modal & Sign-In / Sign-Out
     const loginModal = document.getElementById("loginModal");
     const loginForm = document.getElementById("loginForm");
@@ -814,7 +874,7 @@
       try {
         await signInWithEmailAndPassword(auth, email, pass);
         loginModal.classList.remove("open");
-        showStatus("Signed in with Firebase.");
+        showStatus("Signed in with Firebase. Make your edits and click 'Save & Publish' to save them for everyone.");
       } catch (err) {
         loginError.textContent = err.message || "Sign-in failed. Check your email and password.";
         loginError.style.display = "block";
@@ -848,23 +908,25 @@
       blocks[editingIndex].title = document.getElementById("editTitle").value.trim() || blocks[editingIndex].title;
       blocks[editingIndex].docName = document.getElementById("editDocName").value.trim();
       blocks[editingIndex].route = document.getElementById("editRoute").value.trim();
-      saveBlocks();
+      markUnsaved(true);
       editModal.classList.remove("open");
       renderBlocks();
-      showStatus(`Updated "${blocks[editingIndex].title}".`);
+      showStatus(`Updated "${blocks[editingIndex].title}". Click "Save & Publish" to make it live for everyone.`);
     });
 
     document.getElementById("resetRoutesBtn").addEventListener("click", () => {
       if (!isAdmin()) return;
-      localStorage.removeItem(STORAGE_KEY);
-      blocks = loadBlocks();
+      blocks = JSON.parse(JSON.stringify(DEFAULT_BLOCKS));
+      markUnsaved(true);
       renderBlocks();
-      showStatus("Reset all blocks back to default /PDFS/ paths.");
+      showStatus('Reset blocks to defaults. Click "Save & Publish" to save.');
     });
 
     onAuthStateChanged(auth, (user) => {
       applyAuthUI(user);
     });
+
+    loadBlocksFromFirestore();
   </script>
 </body>
 </html>
