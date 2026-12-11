@@ -283,6 +283,77 @@
       padding: 12px;
     }
 
+    .induction-url-section {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid rgba(20, 25, 22, 0.18);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .induction-input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .induction-input-row input {
+      flex: 1 1 180px;
+      padding: 8px 10px;
+      border: 1.5px solid #9BA89E;
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--ink-dark);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+    }
+
+    .induction-input-row button {
+      padding: 8px 12px;
+      font-size: 0.8rem;
+    }
+
+    .induction-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .induction-domain {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      word-break: break-all;
+    }
+
+    .induction-preview-frame {
+      border: 1.5px solid rgba(20, 25, 22, 0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--white);
+      min-height: 210px;
+    }
+
+    .induction-preview-iframe {
+      width: 100%;
+      height: 210px;
+      border: 0;
+      display: block;
+    }
+
+    .induction-preview-fallback {
+      padding: 14px;
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
     .preview-box {
       display: none;
       margin-top: 12px;
@@ -584,43 +655,50 @@
     const HUB_DOC_REF = doc(db, "hubConfig", "blocks");
 
     const LOCAL_UPLOAD_ENDPOINT = "http://127.0.0.1:3001/save-pdf";
+    const NOTHING_ASSIGNED_TEXT = "Nothing assigned";
 
     const DEFAULT_BLOCKS = [
       {
         id: "block-1",
         title: "Overview Schedule",
         docName: "overview-schedule.pdf",
-        route: "/PDFS/overview-schedule.pdf"
+        route: "/PDFS/overview-schedule.pdf",
+        inductionUrl: ""
       },
       {
         id: "block-2",
         title: "Daily Call",
         docName: "daily-call.pdf",
-        route: "/PDFS/daily-call.pdf"
+        route: "/PDFS/daily-call.pdf",
+        inductionUrl: ""
       },
       {
         id: "block-3",
         title: "Site Induction",
         docName: "site-induction.pdf",
-        route: "/PDFS/site-induction.pdf"
+        route: "/PDFS/site-induction.pdf",
+        inductionUrl: ""
       },
       {
         id: "block-4",
         title: "Lighting Plan",
         docName: "l-isola-disabitata-lx-plan-rev-a.pdf",
-        route: "/PDFS/l-isola-disabitata-lx-plan-rev-a.pdf"
+        route: "/PDFS/l-isola-disabitata-lx-plan-rev-a.pdf",
+        inductionUrl: ""
       },
       {
         id: "block-5",
         title: "Ground Plan",
         docName: "ground-plan.pdf",
-        route: "/PDFS/ground-plan.pdf"
+        route: "/PDFS/ground-plan.pdf",
+        inductionUrl: ""
       },
       {
         id: "block-6",
         title: "Panel Plan",
         docName: "panel-plan.pdf",
-        route: "/PDFS/panel-plan.pdf"
+        route: "/PDFS/panel-plan.pdf",
+        inductionUrl: ""
       }
     ];
 
@@ -631,6 +709,35 @@
     let editingIndex = null;
     let renderToken = 0;
     let hasUnsavedChanges = false;
+
+    function isSiteInductionBlock(block) {
+      return (
+        block?.id === "block-3" ||
+        String(block?.title || "").trim().toLowerCase() === "site induction"
+      );
+    }
+
+    function normalizeHttpUrl(rawUrl) {
+      const trimmed = String(rawUrl || "").trim();
+      if (!trimmed) return "";
+      const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      try {
+        const parsed = new URL(withProtocol);
+        return parsed.protocol === "http:" || parsed.protocol === "https:"
+          ? parsed.toString()
+          : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function getHostname(urlStr) {
+      try {
+        return new URL(urlStr).hostname.replace(/^www\./i, "");
+      } catch {
+        return urlStr;
+      }
+    }
 
     function markUnsaved(dirty) {
       hasUnsavedChanges = dirty;
@@ -644,7 +751,11 @@
       try {
         const snap = await getDoc(HUB_DOC_REF);
         if (snap.exists() && Array.isArray(snap.data().items) && snap.data().items.length === 6) {
-          blocks = snap.data().items;
+          blocks = snap.data().items.map((item, i) => ({
+            ...DEFAULT_BLOCKS[i],
+            ...item,
+            inductionUrl: item.inductionUrl || ""
+          }));
         }
       } catch (err) {
         console.warn("Using default blocks (Firestore not loaded yet):", err);
@@ -765,9 +876,16 @@
     }
 
     async function renderPdfPageOne(canvas, fallbackEl, pdfUrl, token) {
+      if (!pdfUrl) {
+        canvas.classList.remove("ready");
+        fallbackEl.textContent = NOTHING_ASSIGNED_TEXT;
+        fallbackEl.style.display = "block";
+        return;
+      }
+
       if (!looksLikePdf(pdfUrl)) {
         canvas.classList.remove("ready");
-        fallbackEl.textContent = pdfUrl ? "External resource preview" : "No PDF assigned";
+        fallbackEl.textContent = "External resource preview";
         fallbackEl.style.display = "block";
         return;
       }
@@ -858,10 +976,64 @@
         card.className = `card scenic-${index % 6}`;
         card.setAttribute("aria-label", block.title);
 
+        const isInduction = isSiteInductionBlock(block);
         const resolvedHref = block.route || sessionBlobUrls[block.id] || "";
         const hasLink = Boolean(resolvedHref);
         const external = isExternalUrl(resolvedHref);
-        const displayFile = block.docName || (block.route ? block.route.split("/").pop() : "No document assigned yet");
+        const displayFile = block.docName || (block.route ? block.route.split("/").pop() : NOTHING_ASSIGNED_TEXT);
+
+        const validInductionUrl = isInduction ? normalizeHttpUrl(block.inductionUrl) : "";
+        const inductionMarkup = isInduction
+          ? `
+            <div class="induction-url-section">
+              ${
+                editing
+                  ? `
+                    <div class="induction-input-row">
+                      <input
+                        type="url"
+                        class="induction-url-input"
+                        placeholder="https://example.com/site-induction"
+                        value="${block.inductionUrl || ""}"
+                        aria-label="Site Induction URL"
+                      />
+                      <button type="button" class="save-induction-url-btn">Set URL</button>
+                    </div>
+                  `
+                  : ""
+              }
+              ${
+                validInductionUrl
+                  ? `
+                    <div class="induction-actions-row">
+                      <a
+                        class="guest-link-btn primary-link"
+                        href="${validInductionUrl}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Open &rarr;
+                      </a>
+                      <span class="induction-domain">${getHostname(validInductionUrl)}</span>
+                    </div>
+                    <div class="induction-preview-frame">
+                      <iframe
+                        class="induction-preview-iframe"
+                        src="${validInductionUrl}"
+                        title="${block.title} link preview"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                      ></iframe>
+                      <div class="induction-preview-fallback" style="display: none;">
+                        Preview blocked by ${getHostname(validInductionUrl)}. Use <strong>Open</strong> to view in a new tab.
+                      </div>
+                    </div>
+                  `
+                  : `<div class="pdf-preview-fallback">${NOTHING_ASSIGNED_TEXT}</div>`
+              }
+            </div>
+          `
+          : "";
 
         const primaryActionMarkup = hasLink
           ? `
@@ -883,15 +1055,16 @@
 
             <div class="pdf-preview-frame">
               <canvas class="pdf-preview-canvas" aria-label="${block.title} page 1 preview"></canvas>
-              <div class="pdf-preview-fallback">Loading page 1 preview...</div>
+              <div class="pdf-preview-fallback">${hasLink ? "Loading page 1 preview..." : NOTHING_ASSIGNED_TEXT}</div>
             </div>
 
             ${primaryActionMarkup}
+            ${inductionMarkup}
 
             <div class="preview-box">
               <div class="preview-label">${external ? "Linked Resource" : "Assigned Document"}</div>
               <div class="preview-file">${displayFile}</div>
-              <div class="preview-route">${hasLink ? block.route : "Awaiting file or link"}</div>
+              <div class="preview-route">${hasLink ? block.route : NOTHING_ASSIGNED_TEXT}</div>
             </div>
           </div>
 
@@ -910,7 +1083,44 @@
         const fallbackEl = card.querySelector(".pdf-preview-fallback");
         renderPdfPageOne(canvas, fallbackEl, resolvedHref, token);
 
+        if (isInduction && validInductionUrl) {
+          const iframeEl = card.querySelector(".induction-preview-iframe");
+          const iframeFallback = card.querySelector(".induction-preview-fallback");
+          if (iframeEl && iframeFallback) {
+            iframeEl.addEventListener("error", () => {
+              iframeEl.style.display = "none";
+              iframeFallback.style.display = "block";
+            });
+          }
+        }
+
         if (editing) {
+          if (isInduction) {
+            const urlInput = card.querySelector(".induction-url-input");
+            const saveUrlBtn = card.querySelector(".save-induction-url-btn");
+            if (urlInput && saveUrlBtn) {
+              saveUrlBtn.addEventListener("click", () => {
+                const raw = urlInput.value.trim();
+                if (!raw) {
+                  block.inductionUrl = "";
+                  markUnsaved(true);
+                  renderBlocks();
+                  showStatus(`Cleared Site Induction URL. Click "Save & Publish" to update the live site.`);
+                  return;
+                }
+                const normalized = normalizeHttpUrl(raw);
+                if (!normalized) {
+                  showStatus("Please enter a valid http:// or https:// URL for Site Induction.");
+                  return;
+                }
+                block.inductionUrl = normalized;
+                markUnsaved(true);
+                renderBlocks();
+                showStatus(`Updated Site Induction URL to ${normalized}. Click "Save & Publish" to update the live site.`);
+              });
+            }
+          }
+
           const fileInput = card.querySelector(".hidden-file-input");
           const chooseBtn = card.querySelector(".choose-file-btn");
           const editBtn = card.querySelector(".edit-route-btn");
@@ -1055,7 +1265,7 @@
       blocks = JSON.parse(JSON.stringify(DEFAULT_BLOCKS));
       markUnsaved(true);
       renderBlocks();
-      showStatus('Reset blocks to defaults. Click "Save & Publish" to save.');
+      showStatus('Reset blocks to defaults. Click "Save & Publish" to update the live site.');
     });
 
     onAuthStateChanged(auth, (user) => {
