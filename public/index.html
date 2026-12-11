@@ -120,6 +120,16 @@
       background: #0f5c28;
     }
 
+    button.danger-btn {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+
+    button.danger-btn:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
     main {
       max-width: 1120px;
       width: 100%;
@@ -650,6 +660,20 @@
       return `${kebab || "document"}.pdf`;
     }
 
+    function clearBlockDocument(index) {
+      if (!isAdmin()) return;
+      const block = blocks[index];
+      if (sessionBlobUrls[block.id]) {
+        URL.revokeObjectURL(sessionBlobUrls[block.id]);
+        delete sessionBlobUrls[block.id];
+      }
+      block.docName = "";
+      block.route = "";
+      markUnsaved(true);
+      renderBlocks();
+      showStatus(`Cleared PDF/link from "${block.title}". Click "Save & Publish" to update the live site.`);
+    }
+
     async function renderPdfPageOne(canvas, fallbackEl, pdfUrl, token) {
       if (!looksLikePdf(pdfUrl)) {
         canvas.classList.remove("ready");
@@ -743,7 +767,6 @@
         const card = document.createElement("div");
         card.className = `card pastel-${index % 6}`;
 
-        // Always prefer the permanent route over a temporary in-memory blob URL
         const resolvedHref = block.route || sessionBlobUrls[block.id] || "";
         const hasLink = Boolean(resolvedHref);
         const external = isExternalUrl(resolvedHref);
@@ -786,6 +809,7 @@
             <div class="admin-btn-row">
               <button type="button" class="choose-file-btn">Choose PDF</button>
               <button type="button" class="edit-route-btn">Edit Link / Route</button>
+              <button type="button" class="danger-btn clear-pdf-btn">Remove PDF</button>
             </div>
             <input type="file" accept="application/pdf,.pdf" class="hidden-file-input" style="display:none;" />
           </div>
@@ -799,6 +823,7 @@
           const fileInput = card.querySelector(".hidden-file-input");
           const chooseBtn = card.querySelector(".choose-file-btn");
           const editBtn = card.querySelector(".edit-route-btn");
+          const clearBtn = card.querySelector(".clear-pdf-btn");
 
           chooseBtn.addEventListener("click", () => fileInput.click());
 
@@ -809,6 +834,7 @@
           });
 
           editBtn.addEventListener("click", () => openEditModal(index));
+          clearBtn.addEventListener("click", () => clearBlockDocument(index));
 
           card.addEventListener("dragover", (e) => {
             e.preventDefault();
