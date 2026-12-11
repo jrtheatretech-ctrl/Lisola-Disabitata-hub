@@ -147,7 +147,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 220px;
+      min-height: 200px;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
       position: relative;
     }
@@ -169,6 +169,13 @@
     .pastel-4 { background: #ede9fe; }
     .pastel-5 { background: #fce7f3; }
 
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
     .card-tag {
       font-size: 0.74rem;
       font-weight: 700;
@@ -184,11 +191,16 @@
     }
 
     .preview-box {
+      display: none;
       margin-top: 16px;
       background: rgba(255, 255, 255, 0.78);
       border: 1px solid rgba(0, 0, 0, 0.06);
       border-radius: 12px;
       padding: 14px;
+    }
+
+    body.is-admin .preview-box {
+      display: block;
     }
 
     .preview-label {
@@ -218,7 +230,7 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .guest-link-btn {
@@ -240,16 +252,6 @@
 
     .guest-link-btn.primary-link:hover {
       background: #323b46;
-    }
-
-    .guest-link-btn.secondary-link {
-      background: #ffffff;
-      color: #1e242b;
-      border: 1px solid rgba(30, 36, 43, 0.22);
-    }
-
-    .guest-link-btn.secondary-link:hover {
-      background: #f0f2f5;
     }
 
     .admin-controls {
@@ -362,7 +364,7 @@
   <header>
     <div class="brand">
       <h1>L'isola Disabitata — Production Hub</h1>
-      <p>Use the links on each block to view PDFs, download files, or open production resources</p>
+      <p>Use the links on each block to open PDFs or production resources</p>
     </div>
     <div class="header-actions">
       <span id="adminBadge" class="admin-badge">Signed in</span>
@@ -449,7 +451,6 @@
     const STORAGE_KEY = "production_hub_blocks_v3";
     const LOCAL_UPLOAD_ENDPOINT = "http://127.0.0.1:3001/save-pdf";
 
-    // Edit these defaults so every guest sees your permanent PDFs and links immediately
     const DEFAULT_BLOCKS = [
       {
         id: "block-1",
@@ -619,27 +620,31 @@
         const external = isExternalUrl(resolvedHref);
         const displayFile = block.docName || (block.route ? block.route.split("/").pop() : "No document assigned yet");
 
-        const linksMarkup = hasLink
+        const primaryActionMarkup = hasLink
           ? `
             <div class="guest-links">
               <a class="guest-link-btn primary-link" href="${resolvedHref}" target="_blank" rel="noopener noreferrer">
                 ${external ? "Visit Link &rarr;" : "Open PDF &rarr;"}
               </a>
-              ${!external ? `<a class="guest-link-btn secondary-link" href="${resolvedHref}" download="${block.docName || "document.pdf"}">Download</a>` : ""}
             </div>
           `
           : "";
 
         card.innerHTML = `
           <div>
-            <div class="card-tag">${block.tag}</div>
-            <div class="card-title">${block.title}</div>
+            <div class="card-top">
+              <div>
+                <div class="card-tag">${block.tag}</div>
+                <div class="card-title">${block.title}</div>
+              </div>
+            </div>
+
+            ${primaryActionMarkup}
 
             <div class="preview-box">
-              <div class="preview-label">${external ? "Linked Resource" : "Document"}</div>
+              <div class="preview-label">${external ? "Linked Resource" : "Assigned Document"}</div>
               <div class="preview-file">${displayFile}</div>
               <div class="preview-route">${hasLink ? block.route : "Awaiting file or link"}</div>
-              ${linksMarkup}
             </div>
           </div>
 
