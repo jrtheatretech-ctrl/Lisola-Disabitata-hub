@@ -363,6 +363,13 @@
       text-align: center;
     }
 
+    .induction-open-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .preview-box {
       display: none;
       margin-top: 12px;
@@ -886,7 +893,7 @@
         block.route = "";
         markUnsaved(true);
         renderBlocks();
-        showStatus(`Cleared Site Induction preview URL. Click "Save & Publish" to update the live site.`);
+        showStatus(`Cleared Site Induction URL. Click "Save & Publish" to update the live site.`);
         return;
       }
       if (sessionBlobUrls[block.id]) {
@@ -1024,9 +1031,9 @@
                           class="induction-url-input"
                           placeholder="https://example.com/site-induction"
                           value="${block.inductionUrl || ""}"
-                          aria-label="Site Induction Preview URL"
+                          aria-label="Site Induction URL"
                         />
-                        <button type="button" class="save-induction-url-btn">Set Preview</button>
+                        <button type="button" class="save-induction-url-btn">Set Link</button>
                       </div>
                     `
                     : ""
@@ -1035,7 +1042,7 @@
                   validInductionUrl
                     ? `
                       <div class="induction-preview-header">
-                        <span class="induction-preview-badge">Preview Only</span>
+                        <span class="induction-preview-badge">Page Preview</span>
                         <span class="induction-domain">${getHostname(validInductionUrl)}</span>
                       </div>
                       <div class="induction-preview-frame">
@@ -1044,12 +1051,21 @@
                           src="${validInductionUrl}"
                           title="${block.title} webpage preview"
                           loading="lazy"
-                          sandbox="allow-scripts allow-same-origin"
-                          referrerpolicy="no-referrer"
+                          referrerpolicy="no-referrer-when-downgrade"
                         ></iframe>
                         <div class="induction-preview-fallback" style="display: none;">
-                          Preview unavailable for <strong>${getHostname(validInductionUrl)}</strong> (embedding blocked by site).
+                          Preview blocked by <strong>${getHostname(validInductionUrl)}</strong>. Use <strong>Open Link</strong> below to visit the page.
                         </div>
+                      </div>
+                      <div class="induction-open-row">
+                        <a
+                          class="guest-link-btn primary-link"
+                          href="${validInductionUrl}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Open Link &rarr;
+                        </a>
                       </div>
                     `
                     : `<div class="pdf-preview-fallback">${NOTHING_ASSIGNED_TEXT}</div>`
@@ -1057,7 +1073,7 @@
               </div>
 
               <div class="preview-box">
-                <div class="preview-label">Preview URL</div>
+                <div class="preview-label">Site Induction Link</div>
                 <div class="preview-file">${validInductionUrl ? getHostname(validInductionUrl) : NOTHING_ASSIGNED_TEXT}</div>
                 <div class="preview-route">${validInductionUrl || NOTHING_ASSIGNED_TEXT}</div>
               </div>
@@ -1065,7 +1081,7 @@
 
             <div class="admin-controls">
               <div class="admin-btn-row">
-                <button type="button" class="danger-btn clear-pdf-btn">Clear Preview</button>
+                <button type="button" class="danger-btn clear-pdf-btn">Clear Link</button>
               </div>
             </div>
           `;
@@ -1093,18 +1109,18 @@
                   block.inductionUrl = "";
                   markUnsaved(true);
                   renderBlocks();
-                  showStatus(`Cleared Site Induction preview URL. Click "Save & Publish" to update the live site.`);
+                  showStatus(`Cleared Site Induction link. Click "Save & Publish" to update the live site.`);
                   return;
                 }
                 const normalized = normalizeHttpUrl(raw);
                 if (!normalized) {
-                  showStatus("Please enter a valid http:// or https:// URL for the Site Induction preview.");
+                  showStatus("Please enter a valid http:// or https:// URL for Site Induction.");
                   return;
                 }
                 block.inductionUrl = normalized;
                 markUnsaved(true);
                 renderBlocks();
-                showStatus(`Set Site Induction preview to ${normalized}. Click "Save & Publish" to update the live site.`);
+                showStatus(`Updated Site Induction link to ${normalized}. Click "Save & Publish" to update the live site.`);
               });
             }
 
