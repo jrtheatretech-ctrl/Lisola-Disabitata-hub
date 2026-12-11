@@ -6,13 +6,16 @@
   <title>L'isola Disabitata — Production Hub</title>
   <style>
     :root {
-      --bg: #06402B;
-      --header-bg: #5A5D5E;
-      --text: #1e242b;
-      --muted: #5a6573;
-      --border: #dfe4ea;
-      --white: #ffffff;
-      --shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      --bg: #1A1D1C;
+      --header-bg: #2E3431;
+      --header-border: #5C7A63;
+      --ink-dark: #141916;
+      --ink-muted: #3A443E;
+      --surface-light: #F4F6F4;
+      --border-light: #C6D0C8;
+      --white: #FFFFFF;
+      --focus-ring: #9FD3AC;
+      --shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
       --radius: 16px;
     }
 
@@ -24,6 +27,8 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
       background: var(--bg);
       color: var(--white);
       min-height: 100vh;
@@ -31,10 +36,15 @@
       flex-direction: column;
     }
 
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
     header {
       background: var(--header-bg);
       color: var(--white);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      border-bottom: 2px solid var(--header-border);
       padding: 18px 28px;
       display: flex;
       align-items: center;
@@ -44,18 +54,18 @@
     }
 
     .brand h1 {
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       font-weight: 700;
+      line-height: 1.25;
       color: var(--white);
-      letter-spacing: -0.02em;
+      letter-spacing: -0.015em;
     }
 
     .brand p {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--white);
-      margin-top: 2px;
-      opacity: 0.95;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #E7EFE9;
+      margin-top: 3px;
     }
 
     .header-actions {
@@ -67,11 +77,12 @@
 
     .admin-badge {
       display: none;
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      background: #e6f4ea;
-      color: #137333;
-      padding: 6px 10px;
+      background: #284B34;
+      color: #E7F7EC;
+      border: 1px solid #699B79;
+      padding: 6px 12px;
       border-radius: 999px;
     }
 
@@ -82,18 +93,19 @@
     button {
       font: inherit;
       cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--white);
-      color: var(--text);
-      padding: 8px 14px;
+      border: 1.5px solid var(--border-light);
+      background: var(--surface-light);
+      color: var(--ink-dark);
+      padding: 9px 15px;
       border-radius: 10px;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
+      line-height: 1.2;
       transition: background 0.15s ease, transform 0.1s ease;
     }
 
     button:hover:not(:disabled) {
-      background: #f0f2f5;
+      background: #E1E8E2;
     }
 
     button:active:not(:disabled) {
@@ -106,40 +118,37 @@
     }
 
     button.primary {
-      background: #1e242b;
+      background: #141916;
       color: var(--white);
-      font-weight: 700;
-      border-color: rgba(255, 255, 255, 0.25);
+      border-color: #8BA892;
     }
 
     button.primary:hover:not(:disabled) {
-      background: #323b46;
+      background: #232C26;
     }
 
     button.save-live {
-      background: #137333;
+      background: #1E5631;
       color: var(--white);
-      font-weight: 700;
-      border-color: #137333;
+      border-color: #79B48B;
     }
 
     button.save-live:hover:not(:disabled) {
-      background: #0f5c28;
+      background: #266B3E;
     }
 
     button.danger-btn {
-      color: #b91c1c;
-      font-weight: 700;
-      border-color: #fecaca;
-      background: #fff5f5;
+      color: #7F1D1D;
+      border-color: #D48A8A;
+      background: #FDECEC;
     }
 
     button.danger-btn:hover:not(:disabled) {
-      background: #fee2e2;
+      background: #F9D4D4;
     }
 
     main {
-      max-width: 1120px;
+      max-width: 1140px;
       width: 100%;
       margin: auto;
       padding: 32px 24px;
@@ -153,14 +162,14 @@
     .status-banner {
       display: none;
       width: 100%;
-      margin-bottom: 18px;
-      padding: 12px 16px;
+      margin-bottom: 20px;
+      padding: 13px 16px;
       border-radius: 12px;
-      background: #eef4ff;
-      color: #1d4ed8;
-      font-size: 0.88rem;
-      font-weight: 700;
-      border: 1px solid #cfe0ff;
+      background: #233329;
+      color: #ECF7EE;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 1.5px solid #6E9A7B;
     }
 
     .status-banner.visible {
@@ -171,7 +180,7 @@
       width: 100%;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 20px;
+      gap: 22px;
       justify-items: stretch;
     }
 
@@ -179,8 +188,8 @@
       border-radius: var(--radius);
       padding: 22px;
       box-shadow: var(--shadow);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      color: var(--text);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      color: var(--ink-dark);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -190,21 +199,23 @@
     }
 
     .card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+      border-color: rgba(255, 255, 255, 0.45);
     }
 
     .card.drag-over {
-      outline: 3px dashed #1e242b;
+      outline: 3px dashed var(--white);
       outline-offset: -6px;
     }
 
-    .pastel-0 { background: #fde8e8; }
-    .pastel-1 { background: #fef3c7; }
-    .pastel-2 { background: #dcfce7; }
-    .pastel-3 { background: #dbeafe; }
-    .pastel-4 { background: #ede9fe; }
-    .pastel-5 { background: #fce7f3; }
+    /* Six distinct scenic-inspired block tones with high contrast for dark text */
+    .scenic-0 { background: #DCE7DD; }
+    .scenic-1 { background: #E7E3D2; }
+    .scenic-2 { background: #D1E1D4; }
+    .scenic-3 { background: #DFE4E0; }
+    .scenic-4 { background: #C9D8CA; }
+    .scenic-5 { background: #EAE4D7; }
 
     .card-top {
       display: flex;
@@ -214,33 +225,34 @@
     }
 
     .card-title {
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       font-weight: 700;
-      color: var(--text);
+      line-height: 1.3;
+      color: var(--ink-dark);
     }
 
     .pdf-preview-frame {
       margin-top: 14px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: var(--white);
+      border: 1.5px solid rgba(20, 25, 22, 0.18);
       border-radius: 12px;
       padding: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 150px;
-      max-height: 185px;
+      min-height: 154px;
+      max-height: 188px;
       overflow: hidden;
     }
 
     .pdf-preview-canvas {
       max-width: 100%;
-      max-height: 165px;
+      max-height: 168px;
       width: auto;
       height: auto;
       border-radius: 6px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      background: var(--white);
       display: none;
     }
 
@@ -249,9 +261,9 @@
     }
 
     .pdf-preview-fallback {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-muted);
       text-align: center;
       padding: 12px;
     }
@@ -259,8 +271,8 @@
     .preview-box {
       display: none;
       margin-top: 12px;
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(0, 0, 0, 0.06);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid rgba(20, 25, 22, 0.16);
       border-radius: 12px;
       padding: 12px 14px;
     }
@@ -270,26 +282,26 @@
     }
 
     .preview-label {
-      font-size: 0.72rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      color: var(--muted);
+      color: var(--ink-muted);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
 
     .preview-file {
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       font-weight: 700;
-      color: var(--text);
+      color: var(--ink-dark);
       margin-top: 3px;
       word-break: break-word;
     }
 
     .preview-route {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-top: 2px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 3px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       word-break: break-all;
     }
@@ -305,28 +317,29 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 13px;
+      padding: 9px 14px;
       border-radius: 9px;
-      font-size: 0.83rem;
+      font-size: 0.9rem;
       font-weight: 700;
       text-decoration: none;
       transition: background 0.15s ease, transform 0.1s ease;
     }
 
     .guest-link-btn.primary-link {
-      background: #1e242b;
-      color: #ffffff;
+      background: #1A241E;
+      color: var(--white);
+      border: 1.5px solid #1A241E;
     }
 
     .guest-link-btn.primary-link:hover {
-      background: #323b46;
+      background: #2C3C32;
     }
 
     .admin-controls {
       display: none;
       margin-top: 16px;
       padding-top: 14px;
-      border-top: 1px dashed rgba(0, 0, 0, 0.15);
+      border-top: 1.5px dashed rgba(20, 25, 22, 0.25);
       flex-direction: column;
       gap: 10px;
     }
@@ -336,14 +349,14 @@
     }
 
     .dropzone-hint {
-      background: rgba(255, 255, 255, 0.85);
-      border: 1.5px dashed rgba(30, 36, 43, 0.35);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px dashed rgba(20, 25, 22, 0.45);
       border-radius: 10px;
       padding: 10px 12px;
       text-align: center;
-      font-size: 0.82rem;
+      font-size: 0.86rem;
       font-weight: 700;
-      color: var(--text);
+      color: var(--ink-dark);
     }
 
     .admin-btn-row {
@@ -354,15 +367,15 @@
 
     .admin-btn-row button {
       flex: 1;
-      padding: 7px 10px;
-      font-size: 0.8rem;
+      padding: 8px 10px;
+      font-size: 0.84rem;
     }
 
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(10, 14, 12, 0.72);
       align-items: center;
       justify-content: center;
       padding: 20px;
@@ -374,24 +387,25 @@
     }
 
     .modal {
-      background: var(--white);
-      color: var(--text);
+      background: var(--surface-light);
+      color: var(--ink-dark);
+      border: 2px solid var(--border-light);
       border-radius: 16px;
       padding: 24px;
       width: 100%;
-      max-width: 410px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      max-width: 420px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
     }
 
     .modal h2 {
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       font-weight: 700;
       margin-bottom: 6px;
     }
 
     .modal p {
-      font-size: 0.86rem;
-      color: var(--muted);
+      font-size: 0.9rem;
+      color: var(--ink-muted);
       margin-bottom: 16px;
     }
 
@@ -401,23 +415,26 @@
 
     .field label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.86rem;
       font-weight: 700;
+      color: var(--ink-dark);
       margin-bottom: 4px;
     }
 
     .field input {
       width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border: 1.5px solid #9BA89E;
+      background: var(--white);
+      color: var(--ink-dark);
       border-radius: 10px;
       font: inherit;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
     }
 
     .modal-error {
-      color: #dc2626;
-      font-size: 0.82rem;
+      color: #991B1B;
+      font-size: 0.86rem;
       font-weight: 700;
       margin-bottom: 10px;
       display: none;
@@ -429,6 +446,12 @@
       gap: 8px;
       margin-top: 16px;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -438,23 +461,23 @@
       <p>Use the links on each block to open PDFs or production resources</p>
     </div>
     <div class="header-actions">
-      <span id="adminBadge" class="admin-badge">Signed in</span>
-      <button id="toggleEditorBtn" style="display: none;">Close Editor</button>
-      <button id="saveLiveBtn" class="save-live" style="display: none;">Save &amp; Publish</button>
-      <button id="resetRoutesBtn" style="display: none;">Reset Defaults</button>
-      <button id="authToggleBtn" class="primary">Admin Log In</button>
+      <span id="adminBadge" class="admin-badge" role="status" aria-live="polite">Signed in</span>
+      <button id="toggleEditorBtn" type="button" style="display: none;">Close Editor</button>
+      <button id="saveLiveBtn" type="button" class="save-live" style="display: none;">Save &amp; Publish</button>
+      <button id="resetRoutesBtn" type="button" style="display: none;">Reset Defaults</button>
+      <button id="authToggleBtn" type="button" class="primary">Admin Log In</button>
     </div>
   </header>
 
   <main>
-    <div id="statusBanner" class="status-banner"></div>
+    <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
     <div id="blocksGrid" class="grid"></div>
   </main>
 
   <!-- Firebase Auth Login Modal -->
-  <div id="loginModal" class="modal-backdrop">
+  <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
     <div class="modal">
-      <h2>Admin Log In</h2>
+      <h2 id="loginModalTitle">Admin Log In</h2>
       <p>Sign in with your Firebase Authentication account to edit block links or assign <code>/PDFS/</code> files.</p>
       <form id="loginForm">
         <div class="field">
@@ -465,7 +488,7 @@
           <label for="adminPass">Password</label>
           <input id="adminPass" type="password" autocomplete="current-password" required />
         </div>
-        <div id="loginError" class="modal-error">Sign-in failed. Check your email and password.</div>
+        <div id="loginError" class="modal-error" role="alert">Sign-in failed. Check your email and password.</div>
         <div class="modal-actions">
           <button type="button" id="cancelLoginBtn">Cancel</button>
           <button type="submit" id="loginSubmitBtn" class="primary">Log In</button>
@@ -475,9 +498,9 @@
   </div>
 
   <!-- Edit Route / Link Modal -->
-  <div id="editModal" class="modal-backdrop">
+  <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
     <div class="modal">
-      <h2>Edit Block Link or PDF</h2>
+      <h2 id="editModalTitle">Edit Block Link or PDF</h2>
       <p>Set a <code>/PDFS/your-file.pdf</code> path or any external <code>https://</code> link.</p>
       <form id="editForm">
         <div class="field">
@@ -659,6 +682,7 @@
       document.body.classList.toggle("editor-closed", !editorOpen);
       toggleBtn.style.display = "inline-block";
       toggleBtn.textContent = editorOpen ? "Close Editor" : "Open Editor";
+      toggleBtn.setAttribute("aria-expanded", String(editorOpen));
       resetBtn.style.display = editorOpen ? "inline-block" : "none";
       saveBtn.style.display = editorOpen ? "inline-block" : "none";
     }
@@ -803,8 +827,9 @@
       const editing = isEditingActive();
 
       blocks.forEach((block, index) => {
-        const card = document.createElement("div");
-        card.className = `card pastel-${index % 6}`;
+        const card = document.createElement("section");
+        card.className = `card scenic-${index % 6}`;
+        card.setAttribute("aria-label", block.title);
 
         const resolvedHref = block.route || sessionBlobUrls[block.id] || "";
         const hasLink = Boolean(resolvedHref);
@@ -814,7 +839,7 @@
         const primaryActionMarkup = hasLink
           ? `
             <div class="guest-links">
-              <a class="guest-link-btn primary-link" href="${resolvedHref}" target="_blank" rel="noopener noreferrer">
+              <a class="guest-link-btn primary-link" href="${resolvedHref}" target="_blank" rel="noopener noreferrer" aria-label="${external ? `Visit ${block.title} link` : `Open ${block.title} PDF`}">
                 ${external ? "Visit Link &rarr;" : "Open PDF &rarr;"}
               </a>
             </div>
@@ -825,12 +850,12 @@
           <div>
             <div class="card-top">
               <div>
-                <div class="card-title">${block.title}</div>
+                <h2 class="card-title">${block.title}</h2>
               </div>
             </div>
 
             <div class="pdf-preview-frame">
-              <canvas class="pdf-preview-canvas"></canvas>
+              <canvas class="pdf-preview-canvas" aria-label="${block.title} page 1 preview"></canvas>
               <div class="pdf-preview-fallback">Loading page 1 preview...</div>
             </div>
 
